@@ -16,6 +16,8 @@
 - **`@alamiasoft/juicekit-mcp`** (`packages/mcp-server`) — 8-tool Stdio & HTTP MCP server.
 - **`@alamiasoft/juicekit-qa`** (`packages/qa`) — 26-check `audit_game` (`craftScore` Grade S–D), 9-Gate Certifier, and Playtest Bot Runner.
 - **`@alamiasoft/juicekit-art`** (`packages/art`) — Tool-agnostic BYO-art Skin Forge (`skin import`).
+- **`@alamiasoft/juicekit-shell-core`** (`packages/shell-core`) — Free MIT runtime shell primitives (`StageController`, `ObjectPool`, `HapticsManager`, `BackStackManager`, `I18nManager`, `mountShell`).
+- **Thin Engine Adapters** (`@alamiasoft/juicekit-kaplay`, `@alamiasoft/juicekit-phaser`, `@alamiasoft/juicekit-three`) — Zero-dep adapters with `modal:open/close` and vertical-feed (`feed:engage/disengage/pause/resume`) auto-pause support.
 
 ## JuiceKit Pro
 Looking for the 16 commercial meta/monetization/tabletop/QA widgets (`daily-streak-wheel`, `shop-upgrade-grid`, `level-select-grid`, `revive-ad-gate`, `card-hand-fan`, `radar-minimap`, `portal-storage-adapter`, `dev-qa-hud`, etc.)? Learn more at https://juicekit.gamepad.win.

@@ -187,4 +187,62 @@ describe('@alamiasoft/juicekit-kaplay', () => {
     });
     expect(preventedLand).not.toHaveBeenCalled();
   });
+
+  it('reads keyboard input from window listeners even when canvas is unfocused', () => {
+    const handlers = new Map<string, Array<(e: unknown) => void>>();
+    const prevWindow = (globalThis as Record<string, unknown>).window;
+    (globalThis as Record<string, unknown>).window = {
+      addEventListener: (ev: string, fn: (e: unknown) => void) => {
+        const arr = handlers.get(ev) ?? [];
+        arr.push(fn);
+        handlers.set(ev, arr);
+      },
+      removeEventListener: (ev: string, fn: (e: unknown) => void) => {
+        handlers.set(
+          ev,
+          (handlers.get(ev) ?? []).filter((f) => f !== fn)
+        );
+      },
+    };
+    try {
+      const { juice, k } = makeMocks();
+      k.isKeyDown = () => false;
+      k.isKeyPressed = () => false;
+      const { juice: api } = createKaplayJuicePlugin({ juice, width: 480, height: 720 })(k);
+
+      for (const fn of handlers.get('keydown') ?? []) {
+        fn({ code: 'ArrowLeft', key: 'ArrowLeft', preventDefault: vi.fn(), target: null });
+        fn({ code: 'Space', key: ' ', preventDefault: vi.fn(), target: null });
+      }
+      const first = api.input();
+      expect(first.moveX).toBe(-1);
+      expect(first.shootPressed).toBe(true);
+
+      const second = api.input();
+      expect(second.moveX).toBe(-1);
+      expect(second.shootPressed).toBe(false); // edge cleared after poll
+
+      // Vertical feed disengage pauses & clears held keys; modal pause takes precedence over feed:engage
+      juice.emit('feed:disengage');
+      expect(api.isPaused()).toBe(true);
+      expect(api.stepDt(0.02)).toBe(0);
+      expect(api.input().moveX).toBe(0);
+
+      juice.emit('modal:open');
+      juice.emit('feed:engage');
+      expect(api.isPaused()).toBe(true); // modal still open
+
+      juice.emit('modal:close');
+      expect(api.isPaused()).toBe(false);
+      expect(api.stepDt(0.02)).toBeCloseTo(0.02);
+
+      juice.emit('feed:pause');
+      expect(api.isPaused()).toBe(true);
+      juice.emit('feed:resume');
+      expect(api.isPaused()).toBe(false);
+      api.destroy();
+    } finally {
+      (globalThis as Record<string, unknown>).window = prevWindow;
+    }
+  });
 });

@@ -41,4 +41,40 @@ describe('@alamiasoft/juicekit-phaser', () => {
     expect(resume).toHaveBeenCalled();
     bridge.destroy();
   });
+
+  it('auto-pauses and resumes on vertical feed events while honoring modal precedence', () => {
+    const pause = vi.fn();
+    const resume = vi.fn();
+    const handlers = new Map<string, Array<(p: unknown) => void>>();
+    const emit = (ev: string) => {
+      for (const fn of handlers.get(ev) ?? []) fn(undefined);
+    };
+    const scene = { scene: { pause, resume } };
+    const juice = {
+      hud: { score: { add: vi.fn((n: number) => n) }, hp: { set: vi.fn() } },
+      audio: { play: vi.fn() },
+      fx: { flyCoins: vi.fn(), flash: vi.fn(), shake: vi.fn() },
+      on: vi.fn((ev: string, fn: (p: unknown) => void) => {
+        handlers.set(ev, [...(handlers.get(ev) ?? []), fn]);
+        return () => {};
+      }),
+    };
+
+    const bridge = attachJuiceToPhaserScene(scene, { juice });
+    emit('feed:disengage');
+    expect(pause).toHaveBeenCalledTimes(1);
+
+    emit('modal:open');
+    emit('feed:engage');
+    expect(resume).toHaveBeenCalledTimes(0);
+
+    emit('modal:close');
+    expect(resume).toHaveBeenCalledTimes(1);
+
+    emit('feed:pause');
+    expect(pause).toHaveBeenCalledTimes(2);
+    emit('feed:resume');
+    expect(resume).toHaveBeenCalledTimes(2);
+    bridge.destroy();
+  });
 });

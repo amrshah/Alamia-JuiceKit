@@ -30,6 +30,9 @@
     },
     {
       "path": "packages/adapter-three"
+    },
+    {
+      "path": "packages/shell-core"
     }
   ]
 }

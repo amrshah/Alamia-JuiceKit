@@ -79,9 +79,45 @@ export function attachJuiceToPhaserScene(
     juice.fx.shake(Math.min(1.5, Math.max(0.25, intensity * 60)));
   };
 
+  let modalPaused = false;
+  let feedPaused = false;
+  let manualPaused = false;
+  let effectivePaused = false;
+
+  const syncPause = (force = false): void => {
+    const next = modalPaused || feedPaused || manualPaused;
+    if (force || next !== effectivePaused) {
+      effectivePaused = next;
+      if (next) scene.scene?.pause?.();
+      else scene.scene?.resume?.();
+    }
+  };
+
   const unsubs = [
-    juice.on('modal:open', () => scene.scene?.pause?.()),
-    juice.on('modal:close', () => scene.scene?.resume?.()),
+    juice.on('modal:open', () => {
+      modalPaused = true;
+      syncPause();
+    }),
+    juice.on('modal:close', () => {
+      modalPaused = false;
+      syncPause();
+    }),
+    juice.on('feed:disengage', () => {
+      feedPaused = true;
+      syncPause();
+    }),
+    juice.on('feed:engage', () => {
+      feedPaused = false;
+      syncPause();
+    }),
+    juice.on('feed:pause', () => {
+      feedPaused = true;
+      syncPause();
+    }),
+    juice.on('feed:resume', () => {
+      feedPaused = false;
+      syncPause();
+    }),
   ];
 
   return {
@@ -115,8 +151,8 @@ export function attachJuiceToPhaserScene(
     },
     shake,
     pause: (paused) => {
-      if (paused) scene.scene?.pause?.();
-      else scene.scene?.resume?.();
+      manualPaused = paused;
+      syncPause(true);
     },
     destroy: () => {
       for (const u of unsubs) u();

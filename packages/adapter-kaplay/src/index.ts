@@ -230,6 +230,9 @@ export interface KaplayJuiceApi {
 export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
   const { juice, flow, width, height } = opts;
   let paused = false;
+  let modalPaused = false;
+  let feedPaused = false;
+  let manualPaused = false;
   let reducedMotion = opts.reducedMotion ?? false;
   let timeScale = 1;
   let hitstopSec = 0;
@@ -243,6 +246,58 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
 
   return function kaplayJuicePlugin(k: KaplayContextLike): { juice: KaplayJuiceApi } {
     const unsubs: Array<() => void> = [];
+    const windowKeysDown = new Set<string>();
+    const windowKeysPressed = new Set<string>();
+
+    const normalizeKey = (e: KeyboardEvent): string | null => {
+      const code = (e.code ?? '').toLowerCase();
+      const key = (e.key ?? '').toLowerCase();
+      if (code === 'arrowleft' || key === 'arrowleft') return 'left';
+      if (code === 'arrowright' || key === 'arrowright') return 'right';
+      if (code === 'arrowup' || key === 'arrowup') return 'up';
+      if (code === 'arrowdown' || key === 'arrowdown') return 'down';
+      if (code === 'space' || key === ' ') return 'space';
+      if (code === 'shiftleft' || code === 'shiftright' || key === 'shift') return 'shift';
+      if (code.startsWith('key') && code.length === 4) return code.slice(3);
+      return key || null;
+    };
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      const onKeyDown = (e: KeyboardEvent) => {
+        const target = e.target as { tagName?: string } | null;
+        const tag = target?.tagName?.toUpperCase() ?? '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const kName = normalizeKey(e);
+        if (!kName) return;
+        if (
+          kName === 'left' ||
+          kName === 'right' ||
+          kName === 'up' ||
+          kName === 'down' ||
+          kName === 'space'
+        ) {
+          e.preventDefault?.();
+        }
+        if (!windowKeysDown.has(kName)) windowKeysPressed.add(kName);
+        windowKeysDown.add(kName);
+      };
+      const onKeyUp = (e: KeyboardEvent) => {
+        const kName = normalizeKey(e);
+        if (kName) windowKeysDown.delete(kName);
+      };
+      const onBlur = () => {
+        windowKeysDown.clear();
+        windowKeysPressed.clear();
+      };
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('blur', onBlur);
+      unsubs.push(() => {
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', onBlur);
+      });
+    }
 
     const toScreen = (worldPos: Vec2Like): Vec2Like => {
       const rect = k.canvas?.getBoundingClientRect?.() ?? {
@@ -377,16 +432,25 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
       return currentHp;
     };
 
+    const syncPause = (): void => {
+      paused = modalPaused || feedPaused || manualPaused;
+      if (paused) {
+        windowKeysDown.clear();
+        windowKeysPressed.clear();
+      }
+    };
+
     const pause = (nextPaused: boolean): void => {
-      paused = nextPaused;
+      manualPaused = nextPaused;
+      syncPause();
       if (nextPaused) flow?.pause?.();
       else flow?.resume?.();
     };
 
     const readKeyDown = (keys: string[]): boolean =>
-      keys.some((key) => Boolean(k.isKeyDown?.(key)));
+      keys.some((key) => windowKeysDown.has(key) || Boolean(k.isKeyDown?.(key)));
     const readKeyPressed = (keys: string[]): boolean =>
-      keys.some((key) => Boolean(k.isKeyPressed?.(key)));
+      keys.some((key) => windowKeysPressed.has(key) || Boolean(k.isKeyPressed?.(key)));
 
     const input = (): KaplayInputSnapshot => {
       let moveX = touchX;
@@ -419,6 +483,7 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
       touchEdge.jump = false;
       touchEdge.shoot = false;
       touchEdge.special = false;
+      windowKeysPressed.clear();
 
       return {
         moveX,
@@ -450,10 +515,28 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
 
     unsubs.push(
       juice.on('modal:open', () => {
-        paused = true;
+        modalPaused = true;
+        syncPause();
       }),
       juice.on('modal:close', () => {
-        paused = false;
+        modalPaused = false;
+        syncPause();
+      }),
+      juice.on('feed:disengage', () => {
+        feedPaused = true;
+        syncPause();
+      }),
+      juice.on('feed:engage', () => {
+        feedPaused = false;
+        syncPause();
+      }),
+      juice.on('feed:pause', () => {
+        feedPaused = true;
+        syncPause();
+      }),
+      juice.on('feed:resume', () => {
+        feedPaused = false;
+        syncPause();
       })
     );
 

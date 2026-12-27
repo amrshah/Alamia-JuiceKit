@@ -4,15 +4,19 @@ export class AchievementToast {
     this.queue = [];
     this.showing = false;
   }
-  mount(container) {
+  mount(container = document.getElementById('juice-overlay') || document.body) {
     this.el = document.createElement('div');
     this.el.className = 'jui-toast-slot';
     container.appendChild(this.el);
     return this;
   }
   push({ icon = '🏆', title = 'Achievement Unlocked', subtitle = 'Combo Master x5' } = {}) {
+    if (!this.el) this.mount();
     this.queue.push({ icon, title, subtitle });
     this._next();
+  }
+  show(opts) {
+    return this.push(opts);
   }
   _next() {
     if (this.showing || !this.queue.length || !this.el) return;

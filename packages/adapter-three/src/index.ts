@@ -54,7 +54,10 @@ export function attachJuiceToThree(opts: {
   reducedMotion?: boolean;
 }): ThreeJuiceBridge {
   const { renderer, camera, juice } = opts;
-  let paused = false;
+  let modalPaused = false;
+  let feedPaused = false;
+  let manualPaused = false;
+  const isEffectivePaused = () => modalPaused || feedPaused || manualPaused;
   let maxHp = opts.maxHp ?? 100;
   let currentHp = maxHp;
   const reducedMotion = opts.reducedMotion ?? false;
@@ -77,10 +80,22 @@ export function attachJuiceToThree(opts: {
 
   const unsubs = [
     juice.on('modal:open', () => {
-      paused = true;
+      modalPaused = true;
     }),
     juice.on('modal:close', () => {
-      paused = false;
+      modalPaused = false;
+    }),
+    juice.on('feed:disengage', () => {
+      feedPaused = true;
+    }),
+    juice.on('feed:engage', () => {
+      feedPaused = false;
+    }),
+    juice.on('feed:pause', () => {
+      feedPaused = true;
+    }),
+    juice.on('feed:resume', () => {
+      feedPaused = false;
     }),
   ];
 
@@ -118,9 +133,9 @@ export function attachJuiceToThree(opts: {
       camera.updateProjectionMatrix?.();
     },
     setPaused: (next) => {
-      paused = next;
+      manualPaused = next;
     },
-    isPaused: () => paused,
+    isPaused: () => isEffectivePaused(),
     destroy: () => {
       for (const u of unsubs) u();
       unsubs.length = 0;
