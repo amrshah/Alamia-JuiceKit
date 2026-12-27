@@ -94,20 +94,20 @@ describe('Theme and Audio schemas', () => {
 describe('Manifest, Config and Portal schemas', () => {
   it('validates a component manifest and registry index', () => {
     const manifest = ComponentManifestSchema.parse({
-      name: 'radar-minimap',
-      pack: 'genre-social',
-      tier: 'pro',
+      name: 'sample-widget',
+      pack: 'core-mvp',
+      tier: 'free',
       version: '1.0.0',
-      description: 'Live 2D radar with off-screen edge indicators.',
+      description: 'Sample HUD widget fixture for schema validation.',
       registryDependencies: ['theme-tokens', 'audio-synth'],
       engines: ['vanilla', 'phaser'],
       cssTokens: ['--j-primary', '--j-z-hud'],
       audioHooks: ['click', 'unlock'],
       files: [
         {
-          path: 'components/radar-minimap.js',
+          path: 'components/sample-widget.js',
           type: 'script',
-          content: 'export class RadarMinimap {}',
+          content: 'export class SampleWidget {}',
         },
       ],
     });

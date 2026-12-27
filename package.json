@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "format:check": "prettier --check \"packages/**/*.ts\" \"brand.config.ts\"",
     "size": "pnpm --filter @alamiasoft/juicekit run size",
-    "registry:build": "pnpm --filter @alamiasoft/juicekit-registry run build"
+    "registry:build": "pnpm --filter @alamiasoft/juicekit-registry run build",
+    "oss:guard": "node scripts/verify-oss-purity.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
