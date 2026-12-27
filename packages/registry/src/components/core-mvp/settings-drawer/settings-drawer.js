@@ -4,9 +4,12 @@ export class SettingsDrawer {
     this.music = opts.music;
     this.musicVolume = opts.musicVolume ?? 1;
     this.sfxVolume = opts.sfxVolume ?? 0.35;
+    this.reducedMotion = Boolean(opts.reducedMotion);
     this.onChange = opts.onChange;
+    this._modal = null;
   }
   mount(container) {
+    if (!container) return this.open();
     this.el = document.createElement('div');
     this.el.className = 'jui-settings jui-panel jui-interactive';
     const mVal = Math.round(this.musicVolume * 100);
@@ -15,27 +18,67 @@ export class SettingsDrawer {
       <label class="jui-set-row"><span>Music Volume</span><input type="range" min="0" max="100" value="${mVal}" class="jui-music-rng" /></label>
       <label class="jui-set-row"><span>SFX Volume</span><input type="range" min="0" max="100" value="${sVal}" class="jui-sfx-rng" /></label>
       <label class="jui-set-row"><span>Haptics</span><input type="checkbox" checked class="jui-hap" /></label>
-      <label class="jui-set-row"><span>Reduced Motion</span><input type="checkbox" class="jui-rm" /></label>`;
-    this.el.querySelector('.jui-music-rng').addEventListener('input', (e) => {
+      <label class="jui-set-row"><span>Reduced Motion</span><input type="checkbox" ${this.reducedMotion ? 'checked' : ''} class="jui-rm" /></label>`;
+    this.el.querySelector('.jui-music-rng')?.addEventListener('input', (e) => {
       const v = Number(e.target.value) / 100;
+      this.musicVolume = v;
       this.music?.setVolume?.(v);
       this.audio?.setVolume?.('music', v);
       this.onChange?.({ musicVolume: v });
     });
-    this.el.querySelector('.jui-sfx-rng').addEventListener('input', (e) => {
+    this.el.querySelector('.jui-sfx-rng')?.addEventListener('input', (e) => {
       const v = Number(e.target.value) / 100;
+      this.sfxVolume = v;
       this.audio?.setVolume?.('sfx', v);
       this.audio?.play?.('hover');
       this.onChange?.({ sfxVolume: v });
     });
-    this.el.querySelector('.jui-rm').addEventListener('change', (e) => {
-      const ov = document.getElementById('juice-overlay');
-      if (ov) ov.style.setProperty('--j-juice', e.target.checked ? '0' : '1');
+    this.el.querySelector('.jui-rm')?.addEventListener('change', (e) => {
+      this.reducedMotion = Boolean(e.target.checked);
+      const ov = document.getElementById?.('juice-overlay');
+      if (ov) ov.style.setProperty('--j-juice', this.reducedMotion ? '0' : '1');
       this.audio?.play?.('click');
-      this.onChange?.({ reducedMotion: e.target.checked });
+      this.onChange?.({ reducedMotion: this.reducedMotion });
     });
     container.appendChild(this.el);
     return this;
   }
-  destroy() { this.el?.remove(); }
+  open({ onClose } = {}) {
+    this.close();
+    const ov = document.createElement('div');
+    ov.className = 'jui-modal-backdrop jui-interactive';
+    const card = document.createElement('div');
+    card.className = 'jui-modal-card jui-panel jui-settings-modal';
+    const title = document.createElement('h2');
+    title.textContent = 'SETTINGS';
+    card.appendChild(title);
+    this.mount(card);
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'jui-btn jui-settings-close';
+    closeBtn.setAttribute('data-a', 'close');
+    closeBtn.textContent = 'Close';
+    const finish = () => {
+      this.audio?.play?.('click');
+      this.close();
+      onClose?.();
+    };
+    closeBtn.addEventListener('click', finish);
+    ov.addEventListener('click', (e) => {
+      if (e.target === ov) finish();
+    });
+    card.appendChild(closeBtn);
+    ov.appendChild(card);
+    (document.getElementById?.('juice-overlay') || document.body).appendChild(ov);
+    this._modal = ov;
+    return ov;
+  }
+  close() {
+    this._modal?.remove();
+    this._modal = null;
+  }
+  destroy() {
+    this.close();
+    this.el?.remove();
+  }
 }

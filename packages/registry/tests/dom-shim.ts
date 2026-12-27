@@ -77,6 +77,7 @@ export function createFakeElement(tag: string): FakeElement {
   const listeners = new Map<string, Array<(e: unknown) => void>>();
   const canvasOps: CanvasOp[] = [];
   let text = '';
+  let parent: FakeElement | null = null;
   let ctx: Record<string, unknown> | null = null;
 
   const el: FakeElement = {
@@ -141,10 +142,17 @@ export function createFakeElement(tag: string): FakeElement {
     hasAttribute: (k) => attrs.has(k),
     appendChild(child) {
       children.push(child);
+      if ('_setParent' in child && typeof child._setParent === 'function') {
+        (child as FakeElement & { _setParent: (p: FakeElement | null) => void })._setParent(el);
+      }
       return child;
     },
     remove() {
-      // detach is enough in shim
+      if (parent) {
+        const idx = parent.children.indexOf(el);
+        if (idx !== -1) parent.children.splice(idx, 1);
+        parent = null;
+      }
     },
     setPointerCapture() {},
     addEventListener(type, fn) {
@@ -207,6 +215,9 @@ export function createFakeElement(tag: string): FakeElement {
         .slice(1)
         .filter((ch) => matchesSelector(ch, selector));
     },
+  };
+  (el as FakeElement & { _setParent: (p: FakeElement | null) => void })._setParent = (p) => {
+    parent = p;
   };
   return el;
 }

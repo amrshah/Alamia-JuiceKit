@@ -1,5 +1,8 @@
 @layer juicekit {
   .jui-settings { display: flex; flex-direction: column; gap: 0.6rem; min-width: 240px; }
+  .jui-settings-modal { max-height: 82dvh; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .jui-set-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem; }
+  .jui-set-row input { touch-action: pan-y manipulation; }
   .jui-set-row input[type='range'] { width: 110px; accent-color: var(--j-primary); }
+  .jui-settings-close { min-height: 44px; min-width: 44px; width: 100%; }
 }
