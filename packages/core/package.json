@@ -3,6 +3,33 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Zero-dependency core runtime engine for JuiceKit by AlamiaSoft (ThemeEngine, AudioEngine, SafeStore, JuiceBus, WebMCP, Gamepad API, ShareCard)",
+  "license": "MIT",
+  "author": "AlamiaSoft",
+  "homepage": "https://juicekit.gamepad.win",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amrshah/Alamia-JuiceKit.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/amrshah/Alamia-JuiceKit/issues"
+  },
+  "keywords": [
+    "juicekit",
+    "game-ui",
+    "html5-games",
+    "canvas",
+    "webgl",
+    "web-audio",
+    "gec",
+    "game-juice"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": ["*.css"],
   "main": "./dist/esm/index.js",
   "types": "./dist/esm/index.d.ts",
@@ -18,13 +45,21 @@
     "./tokens.css": "./dist/tokens.css",
     "./bundle": "./dist/juicekit.esm.min.js"
   },
-  "files": ["dist"],
+  "files": ["dist", "README.md", "LICENSE"],
   "scripts": {
     "build": "tsc -b && node scripts/build-bundle.mjs",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/check-budget.mjs"
   },
   "dependencies": {},
+  "peerDependencies": {
+    "@alamiasoft/juicekit-schema": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@alamiasoft/juicekit-schema": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@alamiasoft/juicekit-schema": "workspace:*",
     "esbuild": "^0.24.2"

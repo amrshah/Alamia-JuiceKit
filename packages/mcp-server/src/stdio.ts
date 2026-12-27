@@ -1,11 +1,16 @@
 #!/usr/bin/env node
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { createJuiceKitMcpServer } from './server.js';
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const registryDir = process.env.JUICEKIT_REGISTRY_DIR ?? resolve(pkgRoot, '../registry/dist');
+const monorepoRegistry = resolve(pkgRoot, '../registry/dist');
+const bundledRegistry = resolve(pkgRoot, 'dist/registry');
+const registryDir =
+  process.env.JUICEKIT_REGISTRY_DIR ??
+  (existsSync(monorepoRegistry) ? monorepoRegistry : bundledRegistry);
 
 const server = createJuiceKitMcpServer({
   registryDir,

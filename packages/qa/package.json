@@ -2,7 +2,25 @@
   "name": "@alamiasoft/juicekit-qa",
   "version": "0.1.0",
   "type": "module",
-  "description": "Game audit linter, portable 8-Gate Certifier, and autonomous WebMCP playtest bot runner for JuiceKit by AlamiaSoft",
+  "description": "Game audit linter, portable 9-Gate Certifier, and autonomous WebMCP playtest bot runner for JuiceKit by AlamiaSoft",
+  "license": "MIT",
+  "author": "AlamiaSoft",
+  "homepage": "https://juicekit.gamepad.win",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amrshah/Alamia-JuiceKit.git",
+    "directory": "packages/qa"
+  },
+  "bugs": {
+    "url": "https://github.com/amrshah/Alamia-JuiceKit/issues"
+  },
+  "keywords": ["juicekit", "game-qa", "html5-games", "linter", "webmcp", "certifier"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -11,7 +29,7 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "README.md", "LICENSE"],
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc --noEmit"

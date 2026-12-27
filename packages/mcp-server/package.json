@@ -3,6 +3,24 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Stdio and HTTP/SSE Model Context Protocol (MCP) server for JuiceKit by AlamiaSoft",
+  "license": "MIT",
+  "author": "AlamiaSoft",
+  "homepage": "https://juicekit.gamepad.win",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amrshah/Alamia-JuiceKit.git",
+    "directory": "packages/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/amrshah/Alamia-JuiceKit/issues"
+  },
+  "keywords": ["juicekit", "mcp", "model-context-protocol", "game-ui", "ai-agents"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "bin": {
     "juicekit-mcp": "./dist/stdio.js"
   },
@@ -18,9 +36,9 @@
       "import": "./dist/http.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "README.md", "LICENSE"],
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node scripts/copy-free-registry.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -28,5 +46,8 @@
     "@alamiasoft/juicekit-qa": "workspace:*",
     "@alamiasoft/juicekit-schema": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@alamiasoft/juicekit-registry": "workspace:*"
   }
 }

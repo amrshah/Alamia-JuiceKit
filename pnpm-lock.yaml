@@ -74,6 +74,10 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.12.0
         version: 1.32.3(zod@3.25.76)
+    devDependencies:
+      '@alamiasoft/juicekit-registry':
+        specifier: workspace:*
+        version: link:../registry
 
   packages/plugin-antigravity: {}
 
