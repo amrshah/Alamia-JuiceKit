@@ -1,6 +1,6 @@
 {
   "name": "@alamiasoft/juicekit-schema",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Shared TypeScript types, constants, and Zod validation schemas for JuiceKit by AlamiaSoft",
   "license": "MIT",

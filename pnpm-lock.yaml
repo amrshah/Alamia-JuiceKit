@@ -30,6 +30,33 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.8)
 
+  packages/adapter-kaplay:
+    dependencies:
+      '@alamiasoft/juicekit':
+        specifier: '>=0.1.0'
+        version: 0.1.0
+      kaplay:
+        specifier: '>=3001.0.0'
+        version: 3001.0.19
+
+  packages/adapter-phaser:
+    dependencies:
+      '@alamiasoft/juicekit':
+        specifier: '>=0.1.0'
+        version: 0.1.0
+      phaser:
+        specifier: '>=3.60.0'
+        version: 4.3.0
+
+  packages/adapter-three:
+    dependencies:
+      '@alamiasoft/juicekit':
+        specifier: '>=0.1.0'
+        version: 0.1.0
+      three:
+        specifier: '>=0.150.0'
+        version: 0.188.0
+
   packages/art:
     dependencies:
       '@alamiasoft/juicekit-schema':
@@ -110,6 +137,15 @@ importers:
         version: link:../qa
 
 packages:
+
+  '@alamiasoft/juicekit@0.1.0':
+    resolution: {integrity: sha512-Ou5UDdOiilyy6MSgKk+oi7ZTfTq3rBLBDyxoKuCJ6PeYF4Gj3Yw6tniePBHkqVHGxjXCWYTkhux0sw1VsV0QYw==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      '@alamiasoft/juicekit-schema': ^0.1.0
+    peerDependenciesMeta:
+      '@alamiasoft/juicekit-schema':
+        optional: true
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -957,6 +993,9 @@ packages:
     resolution: {integrity: sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg==}
     engines: {node: '>= 0.6'}
 
+  eventemitter3@5.0.4:
+    resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
+
   eventsource-parser@3.1.2:
     resolution: {integrity: sha512-/5t4SYyW9BKNYLq0xUpyZlEILwcKHo60oz4fQWIUuLiWuP1rCOfEj+yKX2Yby2dgwFW+Uz3mGPN+VUKIXq+FYA==}
     engines: {node: '>=18.0.0'}
@@ -1142,6 +1181,10 @@ packages:
   json-stable-stringify-without-jsonify@1.0.1:
     resolution: {integrity: sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==}
 
+  kaplay@3001.0.19:
+    resolution: {integrity: sha512-T8GdXGXvgv/vbYVA1lcHzuDNVhp3juOJJE8OZs0vR5MdGNElBvANEeTSnqAAhJpSXtNxpeNy29pqkok3RnXKtg==}
+    engines: {node: '>=20.0.0'}
+
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
 
@@ -1256,6 +1299,9 @@ packages:
   pathval@2.0.1:
     resolution: {integrity: sha512-//nshmD55c46FuFw26xV/xFAaB5HF9Xdap7HJBBnrKdAd6/GxDBaNA1870O79+9ueg61cZLSVc+OaFlfmObYVQ==}
     engines: {node: '>= 14.16'}
+
+  phaser@4.3.0:
+    resolution: {integrity: sha512-3/VFxWdV8JAS2CFrvYkvnzVb893g4fKEhFaSpcYCJZ58vxDFYrdVi8/q8dVrI0+bvYON4emLxDf2s0uirufBgQ==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -1385,6 +1431,9 @@ packages:
   supports-color@7.2.0:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
+
+  three@0.188.0:
+    resolution: {integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==}
 
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
@@ -1543,6 +1592,8 @@ packages:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
+
+  '@alamiasoft/juicekit@0.1.0': {}
 
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
@@ -2291,6 +2342,8 @@ snapshots:
 
   etag@1.8.1: {}
 
+  eventemitter3@5.0.4: {}
+
   eventsource-parser@3.1.2: {}
 
   eventsource@3.0.7:
@@ -2479,6 +2532,8 @@ snapshots:
 
   json-stable-stringify-without-jsonify@1.0.1: {}
 
+  kaplay@3001.0.19: {}
+
   keyv@4.5.4:
     dependencies:
       json-buffer: 3.0.1
@@ -2575,6 +2630,10 @@ snapshots:
   pathe@1.1.2: {}
 
   pathval@2.0.1: {}
+
+  phaser@4.3.0:
+    dependencies:
+      eventemitter3: 5.0.4
 
   picocolors@1.1.1: {}
 
@@ -2739,6 +2798,8 @@ snapshots:
   supports-color@7.2.0:
     dependencies:
       has-flag: 4.0.0
+
+  three@0.188.0: {}
 
   tinybench@2.9.0: {}
 

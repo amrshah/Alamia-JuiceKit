@@ -78,6 +78,9 @@ export function generateAiDocs(
   mkdirSync(dir, { recursive: true });
 
   const freeCount = index.components.filter((c) => c.tier === 'free').length;
+  const freeWidgetCount = index.components.filter(
+    (c) => c.tier === 'free' && c.pack !== 'core'
+  ).length;
   const proCount = index.components.length - freeCount;
 
   const catalogLines = index.components.map((c) => {
@@ -168,9 +171,9 @@ export function generateAiDocs(
     'Canonical Portal: https://juicekit.gamepad.win | HTML Spec: https://juicekit.gamepad.win/docs/ai',
     'Remote MCP: https://juicekit.gamepad.win/api/mcp',
     'Core Stylesheet: https://juicekit.gamepad.win/kit/tokens.css',
-    'Core Bundle (UMD global `Juice`, <15 KB gz): https://juicekit.gamepad.win/kit/juicekit.min.js',
-    'Core Bundle (ESM): https://juicekit.gamepad.win/kit/juicekit.esm.min.js',
-    'Free UI Bundle (16 Free widgets on `window.JuiceUI`): https://juicekit.gamepad.win/kit/juicekit-ui.min.js',
+    'Core Bundle (UMD global `Juice`, 15.00 KB gz): https://juicekit.gamepad.win/kit/juicekit.min.js',
+    'Core Bundle (ESM, 12.96 KB gz): https://juicekit.gamepad.win/kit/juicekit.esm.min.js',
+    `Free UI Bundle (${freeWidgetCount} Free widgets on \`window.JuiceUI\`): https://juicekit.gamepad.win/kit/juicekit-ui.min.js`,
     'Free UI Stylesheet: https://juicekit.gamepad.win/kit/juicekit-ui.css',
     '',
     '## Exact Declarative Runtime API (`window.Juice` & `window.JuiceUI`)',
@@ -200,11 +203,13 @@ export function generateAiDocs(
     'Juice.applySkinPack(skinPack);',
     '```',
     '',
-    '## Published npm Packages & ESM Imports (v0.1.0, MIT)',
+    '## Published npm Packages & Thin Engine Adapters (MIT)',
     '```bash',
     'npm install @alamiasoft/juicekit',
+    'npm install @alamiasoft/juicekit-kaplay   # or -phaser / -three',
     'npm install -D @alamiasoft/juicekit-qa',
-    'npx @alamiasoft/juicekit-cli init | list | add <component> | gec init | audit <file-or-dir>',
+    'npx @alamiasoft/juicekit-cli create --starter platformer-kaplay --name my-game',
+    'npx @alamiasoft/juicekit-cli init | list | add <component> | gec init | export --target pwa | verify --dir dist | audit <file-or-dir>',
     '```',
     '```js',
     "import '@alamiasoft/juicekit/tokens.css';",
@@ -286,9 +291,9 @@ export function generateAiDocs(
     '',
     '## Canonical Live URLs',
     '- Core Stylesheet: `https://juicekit.gamepad.win/kit/tokens.css`',
-    '- Core Runtime (UMD `window.Juice`, <15 KB gz): `https://juicekit.gamepad.win/kit/juicekit.min.js`',
-    '- Core Runtime (ESM): `https://juicekit.gamepad.win/kit/juicekit.esm.min.js`',
-    '- Free UI Bundle (16 Free widgets on `window.JuiceUI`): `https://juicekit.gamepad.win/kit/juicekit-ui.min.js`',
+    '- Core Runtime (UMD `window.Juice`, 15.00 KB gz): `https://juicekit.gamepad.win/kit/juicekit.min.js`',
+    '- Core Runtime (ESM, 12.96 KB gz): `https://juicekit.gamepad.win/kit/juicekit.esm.min.js`',
+    `- Free UI Bundle (${freeWidgetCount} Free widgets on \`window.JuiceUI\`): \`https://juicekit.gamepad.win/kit/juicekit-ui.min.js\``,
     '- Free UI Stylesheet: `https://juicekit.gamepad.win/kit/juicekit-ui.css`',
     '- Full API & Component Docs: `https://juicekit.gamepad.win/llms-full.txt` (HTML mirror: `https://juicekit.gamepad.win/docs/ai`)',
     '- Remote HTTP MCP: `https://juicekit.gamepad.win/api/mcp`',
@@ -312,15 +317,18 @@ export function generateAiDocs(
     '- `Juice.share.captureCard(canvasOrMeta, meta?)` / `Juice.waitForFonts(timeoutMs?)` / `Juice.applySkinPack(skinPack)`',
     '- `Juice.emit(event, payload)` / `Juice.on(event, handler)`',
     '',
-    '## Published npm Packages (ESM & QA)',
-    '- `npm install @alamiasoft/juicekit` + `npm install -D @alamiasoft/juicekit-qa`',
+    '## Published npm Packages & Thin Engine Adapters (MIT)',
+    '- Core & QA: `npm install @alamiasoft/juicekit` + `npm install -D @alamiasoft/juicekit-qa`',
+    '- Thin Engine Adapters (zero core lock-in): `@alamiasoft/juicekit-kaplay` (`createKaplayJuicePlugin`), `@alamiasoft/juicekit-phaser` (`attachJuiceToPhaserScene`), `@alamiasoft/juicekit-three` (`attachJuiceToThree`)',
+    '- Editable CLI Starters: `npx @alamiasoft/juicekit-cli create --starter arcade-canvas|platformer-kaplay|phaser-scene|three-arena`',
+    '- Export & Verify: `npx @alamiasoft/juicekit-cli export --target pwa|poki|crazygames|android-twa|gamepad-win` | `verify --dir dist` | `audit <file-or-dir>`',
     "- `import { Juice, createJuiceKit, ThemeEngine, AudioEngine, JuiceBus, SafeStore, FONT_PACKS } from '@alamiasoft/juicekit';`",
     "- `import { ExperienceFlow, ProgressStore, ProceduralMusicLoop, createExperience } from '@alamiasoft/juicekit/gec';`",
     "- `import '@alamiasoft/juicekit/tokens.css';`",
     "- `import { auditGame, certifyGamePackage, runExperienceJourney, BotPlaytestRunner } from '@alamiasoft/juicekit-qa';`",
     '- `auditGame(htmlOrSourceString)` -> `{ passed, score, craftScore, grade, categories, checks, issues }`',
     "- `TouchGesturePad({ mode: 'platformer' | 'one-finger' | 'swipe-4way', onMove, onJumpStart, onJumpEnd, onSwipe })` + `SettingsDrawer({ controlMode })` + `VictoryModal.open({ stars, score, title?, onNext?, onReplay, onHome? })`",
-    '- CLI: `npx @alamiasoft/juicekit-cli init | list | add <component> | gec init | audit <file-or-dir>`',
+    '- CLI: `npx @alamiasoft/juicekit-cli create | init | list | add <component> | gec init | export | verify | audit <file-or-dir>`',
     '',
     '## Canonical Event Names (`Juice.on`)',
     '`score:add`, `hp:change`, `combo:hit`, `fx:coins`, `fx:flash`, `fx:shake`, `transition:start`, `revive:show`, `theme:change`, `modal:open`, `modal:close`, `stage:clear`, `player:dead`',

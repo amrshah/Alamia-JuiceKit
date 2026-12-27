@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { FONT_PACKS, listFontPacks, ThemeEngine } from '@alamiasoft/juicekit';
@@ -20,6 +20,12 @@ import {
   type ExperienceJourneyReport,
 } from '@alamiasoft/juicekit-qa';
 import {
+  collectAuditSource,
+  verifyGame,
+  type VerifyOptions,
+  type VerifyReport,
+} from '@alamiasoft/juicekit-qa/node';
+import {
   createExperienceContract,
   ExperienceContractSchema,
   generateExperienceTestPlan,
@@ -40,6 +46,9 @@ import {
   fetchRegistryIndex,
   type RegistryClientOptions,
 } from './registry-client.js';
+import { buildStarterTemplate, STARTER_IDS, type StarterId } from './starters.js';
+
+export { STARTER_IDS, type StarterId };
 
 export const DEFAULT_AUTH_PATH = join(homedir(), '.juicekit', 'auth.json');
 
@@ -392,43 +401,244 @@ export function gecVerifyCommand(contractPath: string): {
   return { contract, report };
 }
 
-function collectAuditSource(targetPath: string): string {
-  const abs = resolve(targetPath);
-  const st = statSync(abs);
-  if (st.isDirectory()) {
-    const indexPath = join(abs, 'index.html');
-    if (existsSync(indexPath)) return collectAuditSource(indexPath);
-    const chunks: string[] = [];
-    for (const entry of readdirSync(abs, { withFileTypes: true })) {
-      if (!entry.isFile()) continue;
-      if (/\.(html|css|js|mjs|ts|tsx)$/i.test(entry.name)) {
-        chunks.push(readFileSync(join(abs, entry.name), 'utf8'));
-      }
-    }
-    return chunks.join('\n');
-  }
-
-  const baseDir = dirname(abs);
-  const raw = readFileSync(abs, 'utf8');
-  if (!/\.html?$/i.test(abs)) return raw;
-
-  const extras: string[] = [];
-  const assetRe = /(?:src|href)=["']([^"']+)["']/gi;
-  const seen = new Set<string>();
-  let m: RegExpExecArray | null;
-  while ((m = assetRe.exec(raw)) !== null) {
-    const ref = (m[1] ?? '').split('?')[0]?.split('#')[0] ?? '';
-    if (!ref || /^(https?:)?\/\//i.test(ref) || ref.startsWith('data:')) continue;
-    if (!/\.(css|js|mjs|ts)$/i.test(ref)) continue;
-    const relPath = ref.startsWith('/') ? ref.slice(1) : ref;
-    const localFile = resolve(baseDir, relPath);
-    if (seen.has(localFile) || !existsSync(localFile) || !statSync(localFile).isFile()) continue;
-    seen.add(localFile);
-    extras.push(readFileSync(localFile, 'utf8'));
-  }
-  return extras.length ? `${raw}\n${extras.join('\n')}` : raw;
-}
-
 export function auditCommand(filePath: string): AuditReport {
   return auditGame(collectAuditSource(filePath));
+}
+
+export async function verifyCommand(
+  opts: Omit<VerifyOptions, 'journeyRunner'>
+): Promise<VerifyReport> {
+  return verifyGame({
+    ...opts,
+    journeyRunner: (contractPath) => gecVerifyCommand(contractPath).report,
+  });
+}
+
+export type CliExportTarget = 'pwa' | 'poki' | 'crazygames' | 'android-twa' | 'gamepad-win';
+
+const EXPORT_SCOPE_NOTICE =
+  'Generated wrapper and pre-flight checks only — not a guarantee of third-party store or portal approval.';
+
+interface RemoteScaffoldPayload {
+  target: CliExportTarget;
+  scopeNotice?: string;
+  headInjections?: string[];
+  bodyInjections?: string[];
+  files?: Array<{ path: string; content: string }>;
+}
+
+function buildMitPwaScaffold(opts: {
+  gameId: string;
+  title: string;
+  version: string;
+  orientation: 'portrait' | 'landscape' | 'any';
+  themeColor: string;
+  backgroundColor: string;
+}): Required<RemoteScaffoldPayload> {
+  const safeId =
+    opts.gameId
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'juicekit-game';
+  const initials = (opts.title.trim().slice(0, 2) || 'JK').toUpperCase().replace(/[<>&"]/g, '');
+  const manifest = {
+    name: opts.title,
+    short_name: opts.title.slice(0, 12),
+    id: `/${safeId}`,
+    start_url: './index.html',
+    display: 'standalone',
+    orientation: opts.orientation,
+    theme_color: opts.themeColor,
+    background_color: opts.backgroundColor,
+    icons: [
+      { src: './icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+    ],
+  };
+  const sw = `const CACHE_NAME = 'jk-${safeId}-v${opts.version}';
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+});
+`;
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="${opts.backgroundColor}"/><rect x="36" y="36" width="440" height="440" rx="72" fill="none" stroke="${opts.themeColor}" stroke-width="18"/><text x="256" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="180" font-weight="900" fill="${opts.themeColor}">${initials}</text></svg>\n`;
+  const checklist = `# ${opts.title} — PWA Export Checklist\n\n> ${EXPORT_SCOPE_NOTICE}\n\n- [ ] Serve over HTTPS for Service Worker install.\n- [ ] Replace \`icons/icon.svg\` with custom PNG icons if needed for app stores.\n- [ ] Verify offline load and mobile safe areas on device.\n`;
+
+  return {
+    target: 'pwa',
+    scopeNotice: EXPORT_SCOPE_NOTICE,
+    headInjections: [
+      '<link rel="manifest" href="./manifest.webmanifest" />',
+      `<meta name="theme-color" content="${opts.themeColor}" />`,
+      '<link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />',
+    ],
+    bodyInjections: [
+      "<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>",
+    ],
+    files: [
+      { path: 'manifest.webmanifest', content: `${JSON.stringify(manifest, null, 2)}\n` },
+      { path: 'sw.js', content: sw },
+      { path: 'icons/icon.svg', content: iconSvg },
+      { path: 'EXPORT-CHECKLIST.md', content: checklist },
+    ],
+  };
+}
+
+function injectExportTags(html: string, scaffold: RemoteScaffoldPayload): string {
+  const headMarker = `<!-- juicekit-export:${scaffold.target}:head -->`;
+  const bodyMarker = `<!-- juicekit-export:${scaffold.target}:body -->`;
+  let out = html;
+  if (scaffold.headInjections?.length && !out.includes(headMarker)) {
+    const block = `${headMarker}\n  ${scaffold.headInjections.join('\n  ')}\n`;
+    out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `  ${block}</head>`) : `${block}${out}`;
+  }
+  if (scaffold.bodyInjections?.length && !out.includes(bodyMarker)) {
+    const block = `${bodyMarker}\n  ${scaffold.bodyInjections.join('\n  ')}\n`;
+    out = /<\/body>/i.test(out)
+      ? out.replace(/<\/body>/i, `  ${block}</body>`)
+      : `${out}\n${block}`;
+  }
+  return out;
+}
+
+export async function exportCommand(opts: {
+  inputDir: string;
+  outputDir: string;
+  target: CliExportTarget;
+  gameId?: string;
+  title?: string;
+  version?: string;
+  orientation?: 'portrait' | 'landscape' | 'any';
+  themeColor?: string;
+  backgroundColor?: string;
+  host?: string;
+  packageId?: string;
+  apiBase?: string;
+  apiKey?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  outputDir: string;
+  target: CliExportTarget;
+  filesWritten: string[];
+  scopeNotice: string;
+  report: AuditReport;
+}> {
+  const inputDir = resolve(opts.inputDir);
+  const outputDir = resolve(opts.outputDir);
+  if (!existsSync(inputDir)) {
+    throw new Error(`Input game directory not found: ${inputDir}`);
+  }
+  const gameId = opts.gameId ?? 'juicekit-game';
+  const title = opts.title ?? 'JuiceKit Game';
+  const version = opts.version ?? '1.0.0';
+  const orientation = opts.orientation ?? 'any';
+  const themeColor = opts.themeColor ?? '#00f0ff';
+  const backgroundColor = opts.backgroundColor ?? '#050811';
+
+  let scaffold: RemoteScaffoldPayload;
+  if (opts.target === 'pwa') {
+    scaffold = buildMitPwaScaffold({
+      gameId,
+      title,
+      version,
+      orientation,
+      themeColor,
+      backgroundColor,
+    });
+  } else {
+    const apiKey = opts.apiKey ?? readSavedApiKey();
+    if (!apiKey) {
+      throw new Error(
+        `Export target "${opts.target}" requires a Pro Studio API key. Run "juicekit login --key <PRO_STUDIO_KEY>" or set JUICEKIT_API_KEY.`
+      );
+    }
+    const apiBase = (opts.apiBase ?? 'https://juicekit.gamepad.win').replace(/\/$/, '');
+    const doFetch = opts.fetchImpl ?? fetch;
+    const res = await doFetch(`${apiBase}/api/export/scaffold`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        target: opts.target,
+        gameId,
+        title,
+        version,
+        orientation,
+        themeColor,
+        backgroundColor,
+        host: opts.host,
+        packageId: opts.packageId,
+      }),
+    });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try {
+        const err = (await res.json()) as { error?: string };
+        if (err.error) msg = `${err.error} (HTTP ${res.status})`;
+      } catch {
+        // Keep HTTP status message
+      }
+      throw new Error(`Export scaffold request failed for "${opts.target}": ${msg}`);
+    }
+    scaffold = (await res.json()) as RemoteScaffoldPayload;
+  }
+
+  mkdirSync(outputDir, { recursive: true });
+  cpSync(inputDir, outputDir, { recursive: true });
+
+  const filesWritten: string[] = [];
+  for (const f of scaffold.files ?? []) {
+    const dest = join(outputDir, f.path);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, f.content, 'utf8');
+    filesWritten.push(f.path);
+  }
+
+  const indexPath = join(outputDir, 'index.html');
+  if (existsSync(indexPath)) {
+    const html = readFileSync(indexPath, 'utf8');
+    writeFileSync(indexPath, injectExportTags(html, scaffold), 'utf8');
+  }
+
+  const report = auditGame(collectAuditSource(outputDir));
+  const scopeNotice = scaffold.scopeNotice ?? EXPORT_SCOPE_NOTICE;
+  writeFileSync(
+    join(outputDir, 'export-report.json'),
+    `${JSON.stringify({ target: opts.target, gameId, title, scopeNotice, filesWritten, audit: report }, null, 2)}\n`,
+    'utf8'
+  );
+  return { outputDir, target: opts.target, filesWritten, scopeNotice, report };
+}
+
+export function createCommand(opts: {
+  starter: StarterId;
+  outDir: string;
+  gameId?: string;
+  title?: string;
+}): { outDir: string; starter: StarterId; filesWritten: string[]; title: string } {
+  if (!(STARTER_IDS as readonly string[]).includes(opts.starter)) {
+    throw new Error(`Unknown starter "${opts.starter}". Available: ${STARTER_IDS.join(', ')}.`);
+  }
+  const tpl = buildStarterTemplate(opts.starter, {
+    gameId: opts.gameId,
+    title: opts.title,
+  });
+  const outDir = resolve(opts.outDir);
+  mkdirSync(outDir, { recursive: true });
+  const filesWritten: string[] = [];
+  for (const f of tpl.files) {
+    const dest = join(outDir, f.path);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, f.content, 'utf8');
+    filesWritten.push(f.path);
+  }
+  return { outDir, starter: tpl.id, filesWritten, title: tpl.title };
 }

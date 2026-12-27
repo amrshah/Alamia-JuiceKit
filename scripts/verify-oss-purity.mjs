@@ -66,8 +66,8 @@ const secretRe = /jk_live_[0-9a-f]{8,}/g;
 const violations = [];
 let filesScanned = 0;
 
-// 1. No commercial apps/ or Wrangler configs
-for (const forbidden of ['apps', 'apps/edge', 'apps/docs']) {
+// 1. No commercial apps/, private packages/, or Wrangler configs
+for (const forbidden of ['apps', 'apps/edge', 'apps/docs', 'packages/shell']) {
   if (existsSync(join(targetRoot, forbidden))) {
     violations.push(`Forbidden commercial directory present: ${forbidden}`);
   }

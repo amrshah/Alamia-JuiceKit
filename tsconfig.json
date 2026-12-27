@@ -21,6 +21,15 @@
     },
     {
       "path": "packages/art"
+    },
+    {
+      "path": "packages/adapter-kaplay"
+    },
+    {
+      "path": "packages/adapter-phaser"
+    },
+    {
+      "path": "packages/adapter-three"
     }
   ]
 }

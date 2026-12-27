@@ -4,7 +4,9 @@ import {
   addCommand,
   artPromptCommand,
   auditCommand,
+  createCommand,
   diffCommand,
+  exportCommand,
   fontAddCommand,
   fontListCommand,
   gecInitCommand,
@@ -14,7 +16,11 @@ import {
   loginCommand,
   skinImportCommand,
   skinListCommand,
+  STARTER_IDS,
   themeCommand,
+  verifyCommand,
+  type CliExportTarget,
+  type StarterId,
 } from './commands.js';
 
 const VALUED_FLAGS = new Set([
@@ -38,6 +44,14 @@ const VALUED_FLAGS = new Set([
   '--title',
   '--levels',
   '--dir',
+  '--target',
+  '--in',
+  '--host',
+  '--package-id',
+  '--api-base',
+  '--starter',
+  '--url',
+  '--contract',
 ]);
 
 interface ParsedArgs {
@@ -220,6 +234,75 @@ async function main(): Promise<void> {
     } else {
       throw new Error(`Unknown gec subcommand "${sub}". Use: juicekit gec init | verify <file>`);
     }
+  } else if (cmd === 'create') {
+    const starter = (flags.get('--starter') ?? positionals[0] ?? 'arcade-canvas') as StarterId;
+    const outDir = resolve(cwd, flags.get('--out') ?? flags.get('--name') ?? starter);
+    const res = createCommand({
+      starter,
+      outDir,
+      gameId: flags.get('--name'),
+      title: flags.get('--title'),
+    });
+    console.log(`Created "${res.title}" (${res.starter}) -> ${res.outDir}`);
+    console.log(`Files (${res.filesWritten.length}): ${res.filesWritten.join(', ')}`);
+  } else if (cmd === 'export') {
+    const target = (flags.get('--target') ?? positionals[0] ?? 'pwa') as CliExportTarget;
+    const inputDir = flags.get('--in') ?? '.';
+    const outputDir = flags.get('--out') ?? `dist-${target}`;
+    const res = await exportCommand({
+      inputDir: resolve(cwd, inputDir),
+      outputDir: resolve(cwd, outputDir),
+      target,
+      gameId: flags.get('--name'),
+      title: flags.get('--title'),
+      host: flags.get('--host'),
+      packageId: flags.get('--package-id'),
+      apiBase: flags.get('--api-base'),
+      apiKey: flags.get('--key'),
+    });
+    console.log(
+      `Exported "${res.target}" -> ${res.outputDir} (audit ${res.report.score}/100, grade ${res.report.grade})`
+    );
+    console.log(`Files (${res.filesWritten.length}): ${res.filesWritten.join(', ')}`);
+    console.log(`Note: ${res.scopeNotice}`);
+  } else if (cmd === 'verify') {
+    const dirFlag = flags.get('--dir');
+    const urlFlag = flags.get('--url');
+    const contractFlag = flags.get('--contract');
+    const outFlag = flags.get('--out');
+    const positionalTarget = positionals[0];
+    const dir = dirFlag
+      ? resolve(cwd, dirFlag)
+      : !urlFlag
+        ? resolve(cwd, positionalTarget ?? '.')
+        : undefined;
+    const report = await verifyCommand({
+      dir,
+      url: urlFlag,
+      contractPath: contractFlag ? resolve(cwd, contractFlag) : undefined,
+      browser: bools.has('--no-browser') ? 'never' : 'auto',
+      outReportPath: outFlag ? resolve(cwd, outFlag) : undefined,
+    });
+    console.log(
+      `Verify ${report.passed ? 'PASS' : 'FAIL'} [${report.mode}] (audit ${report.audit.score}/100, cert ${report.certification.scorePct}%, grade ${report.audit.grade})`
+    );
+    if (report.journey) {
+      console.log(
+        `  Journey: ${report.journey.passed ? 'PASS' : 'FAIL'} (${report.journey.scorePct}%)`
+      );
+    }
+    if (report.browserRun.executed) {
+      console.log(
+        `  Browser: ${report.browserRun.viewports.length} viewport(s), errors=${report.browserRun.consoleErrors.length + report.browserRun.pageErrors.length}, webMCP=${report.browserRun.webMcpDetected}`
+      );
+    } else if (report.browserRun.reason) {
+      console.log(`  Browser: skipped (${report.browserRun.reason})`);
+    }
+    for (const s of report.fixSuggestions) {
+      console.log(`  [${s.priority.toUpperCase()}] ${s.id}: ${s.action}`);
+    }
+    console.log(`Note: ${report.scopeNotice}`);
+    if (!report.passed) process.exit(1);
   } else if (cmd === 'audit') {
     const target = flags.get('--dir') ?? positionals[0] ?? 'index.html';
     const report = auditCommand(resolve(cwd, target));
@@ -232,7 +315,7 @@ async function main(): Promise<void> {
     if (!report.passed) process.exit(1);
   } else {
     console.log(
-      'JuiceKit CLI — commands: init | login | list | add <names...> | theme <preset|file> | font <list|add> | skin <list|import> | art prompt | gec <init|verify> | diff <name> | audit <file>'
+      `JuiceKit CLI — commands: init | create --starter <${STARTER_IDS.join('|')}> | login | list | add <names...> | theme <preset|file> | font <list|add> | skin <list|import> | art prompt | gec <init|verify> | export --target <pwa|poki|crazygames|android-twa|gamepad-win> | diff <name> | audit <file> | verify [--dir <dir>] [--url <url>] [--contract <file>] [--out <report.json>] [--no-browser]`
     );
   }
 }

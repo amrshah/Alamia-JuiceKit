@@ -1,0 +1,38 @@
+{
+  "name": "@alamiasoft/juicekit-three",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "author": "AlamiaSoft",
+  "description": "Thin, zero-dependency Three.js adapter projecting 3D world coords into JuiceKit HUD overlays and syncing resize/pause/FX.",
+  "homepage": "https://juicekit.gamepad.win",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amrshah/Alamia-JuiceKit.git",
+    "directory": "packages/adapter-three"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "three": ">=0.150.0",
+    "@alamiasoft/juicekit": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "three": { "optional": true },
+    "@alamiasoft/juicekit": { "optional": true }
+  }
+}

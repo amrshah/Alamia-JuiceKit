@@ -1,3 +1,7 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { createExperienceContract, type WebMcpBridge } from '@alamiasoft/juicekit-schema';
 import {
@@ -6,6 +10,9 @@ import {
   certifyGamePackage,
   runExperienceJourney,
 } from '../src/index.js';
+import { verifyGame } from '../src/verify.js';
+
+const demosDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../templates/demos');
 
 describe('auditGame', () => {
   it('passes a compliant JuiceKit HTML game', () => {
@@ -325,5 +332,100 @@ describe('runExperienceJourney & Gate 9 Certifier', () => {
     });
     expect(cert.gates).toHaveLength(9);
     expect(cert.passed).toBe(true);
+  });
+});
+
+describe('verifyGame (closed-loop QA)', () => {
+  it('runs static-only verification against frost-bros and sunburst-hop demos', async () => {
+    for (const demo of ['frost-bros', 'sunburst-hop']) {
+      const report = await verifyGame({
+        dir: join(demosDir, demo),
+        browser: 'never',
+      });
+      expect(report.mode).toBe('static-only');
+      expect(report.browserRun.executed).toBe(false);
+      expect(report.certification.gates.length).toBeGreaterThanOrEqual(8);
+      expect(report.scopeNotice).toContain('not a substitute');
+      expect(report.audit.checks.viewportFit).toBe(true);
+      expect(report.audit.checks.overlayPassthrough).toBe(true);
+    }
+  });
+
+  it('serves local dir over 127.0.0.1 and synthesizes mocked browserRun results', async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'juicekit-verify-'));
+    const reportPath = join(tmp, 'verify-report.json');
+    try {
+      const okReport = await verifyGame({
+        dir: join(demosDir, 'sunburst-hop'),
+        outReportPath: reportPath,
+        browserRunner: async ({ targetUrl, viewports }) => {
+          expect(targetUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+          const res = await fetch(targetUrl);
+          expect(res.ok).toBe(true);
+          expect(await res.text()).toContain('Sunburst Hop');
+          return {
+            executed: true,
+            viewports: viewports.map((vp) => ({
+              name: vp.name,
+              width: vp.width,
+              height: vp.height,
+              canvasFound: true,
+              canvasWidth: vp.width,
+              canvasHeight: vp.height,
+              overlayPointerEvents: 'none',
+              horizontalOverflow: false,
+              scrollWidth: vp.width,
+              clientWidth: vp.width,
+              webMcpDetected: true,
+              consoleErrors: [],
+              pageErrors: [],
+            })),
+            consoleErrors: [],
+            pageErrors: [],
+            webMcpDetected: true,
+          };
+        },
+      });
+      expect(okReport.mode).toBe('browser+static');
+      expect(okReport.browserRun.webMcpDetected).toBe(true);
+      const written = JSON.parse(readFileSync(reportPath, 'utf8')) as { mode: string };
+      expect(written.mode).toBe('browser+static');
+
+      const badReport = await verifyGame({
+        dir: join(demosDir, 'frost-bros'),
+        browserRunner: async ({ viewports }) => ({
+          executed: true,
+          viewports: viewports.map((vp) => ({
+            name: vp.name,
+            width: vp.width,
+            height: vp.height,
+            canvasFound: true,
+            canvasWidth: vp.width,
+            canvasHeight: vp.height,
+            overlayPointerEvents: vp.name === 'mobile-portrait' ? 'auto' : 'none',
+            horizontalOverflow: vp.name === 'mobile-portrait',
+            scrollWidth: vp.name === 'mobile-portrait' ? vp.width + 40 : vp.width,
+            clientWidth: vp.width,
+            webMcpDetected: false,
+            consoleErrors: ['Uncaught ReferenceError: boom is not defined'],
+            pageErrors: [],
+          })),
+          consoleErrors: ['Uncaught ReferenceError: boom is not defined'],
+          pageErrors: [],
+          webMcpDetected: false,
+        }),
+      });
+      expect(badReport.passed).toBe(false);
+      expect(badReport.mode).toBe('browser+static');
+      const ids = badReport.fixSuggestions.map((s) => s.id);
+      expect(ids).toContain('browser:console-errors');
+      expect(ids).toContain('browser:overflow:mobile-portrait');
+      expect(ids).toContain('browser:overlay:mobile-portrait');
+      expect(ids).toContain('browser:webmcp');
+      const respGate = badReport.certification.gates.find((g) => g.id === 'responsive');
+      expect(respGate?.passed).toBe(false);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

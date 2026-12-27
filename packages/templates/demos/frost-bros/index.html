@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#091428" />
+    <title>Frost Bros (KAPLAY) — JuiceKit Showcase</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-CgaoDqI0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DgCK1oMW.css">
+  </head>
+  <body>
+    <main id="game-shell" class="fb-shell">
+      <aside class="fb-side-panel fb-side-left" aria-label="Keyboard controls">
+        <h2>Controls</h2>
+        <ul>
+          <li><kbd>A / D</kbd> or <kbd>◀ ▶</kbd> Move</li>
+          <li><kbd>W / ▲ / K</kbd> Jump up through ledges</li>
+          <li><kbd>Space / J / Z</kbd> Snow blast / kick</li>
+          <li><kbd>Shift / E</kbd> Frost Nova special</li>
+        </ul>
+      </aside>
+      <div class="fb-stage-frame">
+        <canvas id="game-canvas" aria-label="Frost Bros KAPLAY platformer canvas"></canvas>
+      </div>
+      <aside class="fb-side-panel fb-side-right" aria-label="How to play">
+        <h2>How to Play</h2>
+        <ul>
+          <li>Freeze monsters 4× into giant snowballs.</li>
+          <li>Walk into or blast snowballs to kick avalanches.</li>
+          <li>Chain crushes for bonus combos &amp; potions.</li>
+          <li>Clear 10 floors incl. 2 Boss arenas!</li>
+        </ul>
+        <p class="fb-stage-badge">Mode: <code>letterbox</code> (2:3)</p>
+      </aside>
+      <div id="touch-gesture-layer" class="fb-gesture-layer" hidden></div>
+      <div id="juice-overlay" aria-live="polite"></div>
+      <div class="fb-hud-actions" aria-label="Game controls">
+        <button id="btn-settings" class="fb-icon-btn jui-interactive" type="button" aria-label="Settings">⚙</button>
+        <button id="btn-pause" class="fb-icon-btn jui-interactive" type="button" aria-label="Pause">⏸</button>
+      </div>
+      <div id="fb-touch-bar" class="fb-touch-bar" aria-label="Touch action buttons">
+        <div class="fb-touch-dpad">
+          <button id="btn-left" class="fb-pad-btn jui-interactive" type="button" aria-label="Move left">◀</button>
+          <button id="btn-right" class="fb-pad-btn jui-interactive" type="button" aria-label="Move right">▶</button>
+        </div>
+        <div class="fb-touch-actions">
+          <button id="btn-nova" class="fb-pad-btn fb-pad-nova jui-interactive" type="button" aria-label="Frost Nova">❄</button>
+          <button id="btn-jump" class="fb-pad-btn fb-pad-jump jui-interactive" type="button" aria-label="Jump">▲</button>
+          <button id="btn-snow" class="fb-pad-btn fb-pad-snow jui-interactive" type="button" aria-label="Snow blast">●</button>
+        </div>
+      </div>
+      <div id="fb-floor-chip" class="fb-floor-chip">Floor 1 / 10</div>
+      <div id="fb-xray-layer" class="fb-xray-layer" hidden></div>
+    </main>
+  </body>
+</html>

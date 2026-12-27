@@ -1,0 +1,38 @@
+{
+  "name": "@alamiasoft/juicekit-kaplay",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "author": "AlamiaSoft",
+  "description": "Thin, zero-dependency KAPLAY.js v3001 plugin bridging KAPLAY games to JuiceKit HUD, Web Audio, hitstop, particles, touch/gamepad input, and GEC v1.0.",
+  "homepage": "https://juicekit.gamepad.win",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amrshah/Alamia-JuiceKit.git",
+    "directory": "packages/adapter-kaplay"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "kaplay": ">=3001.0.0",
+    "@alamiasoft/juicekit": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "kaplay": { "optional": true },
+    "@alamiasoft/juicekit": { "optional": true }
+  }
+}
