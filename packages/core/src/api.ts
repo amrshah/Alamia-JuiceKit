@@ -214,6 +214,7 @@ export function createJuiceKit(defaultBaseCss = ''): JuiceKitInstance {
         reset: () => {
           score = 0;
           combo = 0;
+          bus.emit('score:reset', { total: 0 });
         },
       },
       hp: {

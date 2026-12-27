@@ -5,6 +5,12 @@ export class SettingsDrawer {
     this.musicVolume = opts.musicVolume ?? 1;
     this.sfxVolume = opts.sfxVolume ?? 0.35;
     this.reducedMotion = Boolean(opts.reducedMotion);
+    this.controlMode = opts.controlMode;
+    this.controlModes = opts.controlModes || [
+      { id: 'gestures', label: 'Gestures (Split)' },
+      { id: 'one-finger', label: '1-Finger Swipe' },
+      { id: 'buttons', label: 'Buttons' },
+    ];
     this.onChange = opts.onChange;
     this._modal = null;
   }
@@ -14,9 +20,19 @@ export class SettingsDrawer {
     this.el.className = 'jui-settings jui-panel jui-interactive';
     const mVal = Math.round(this.musicVolume * 100);
     const sVal = Math.round(this.sfxVolume * 100);
+    const ctrlRow =
+      this.controlMode !== undefined
+        ? `<label class="jui-set-row"><span>Controls</span><select class="jui-ctrl-sel">${this.controlModes
+            .map(
+              (m) =>
+                `<option value="${m.id}" ${m.id === this.controlMode ? 'selected' : ''}>${m.label}</option>`
+            )
+            .join('')}</select></label>`
+        : '';
     this.el.innerHTML = `
       <label class="jui-set-row"><span>Music Volume</span><input type="range" min="0" max="100" value="${mVal}" class="jui-music-rng" /></label>
       <label class="jui-set-row"><span>SFX Volume</span><input type="range" min="0" max="100" value="${sVal}" class="jui-sfx-rng" /></label>
+      ${ctrlRow}
       <label class="jui-set-row"><span>Haptics</span><input type="checkbox" checked class="jui-hap" /></label>
       <label class="jui-set-row"><span>Reduced Motion</span><input type="checkbox" ${this.reducedMotion ? 'checked' : ''} class="jui-rm" /></label>`;
     this.el.querySelector('.jui-music-rng')?.addEventListener('input', (e) => {
@@ -32,6 +48,11 @@ export class SettingsDrawer {
       this.audio?.setVolume?.('sfx', v);
       this.audio?.play?.('hover');
       this.onChange?.({ sfxVolume: v });
+    });
+    this.el.querySelector('.jui-ctrl-sel')?.addEventListener('change', (e) => {
+      this.controlMode = e.target.value;
+      this.audio?.play?.('click');
+      this.onChange?.({ controlMode: this.controlMode });
     });
     this.el.querySelector('.jui-rm')?.addEventListener('change', (e) => {
       this.reducedMotion = Boolean(e.target.checked);

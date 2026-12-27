@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { FONT_PACKS, listFontPacks, ThemeEngine } from '@alamiasoft/juicekit';
@@ -392,6 +392,43 @@ export function gecVerifyCommand(contractPath: string): {
   return { contract, report };
 }
 
+function collectAuditSource(targetPath: string): string {
+  const abs = resolve(targetPath);
+  const st = statSync(abs);
+  if (st.isDirectory()) {
+    const indexPath = join(abs, 'index.html');
+    if (existsSync(indexPath)) return collectAuditSource(indexPath);
+    const chunks: string[] = [];
+    for (const entry of readdirSync(abs, { withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      if (/\.(html|css|js|mjs|ts|tsx)$/i.test(entry.name)) {
+        chunks.push(readFileSync(join(abs, entry.name), 'utf8'));
+      }
+    }
+    return chunks.join('\n');
+  }
+
+  const baseDir = dirname(abs);
+  const raw = readFileSync(abs, 'utf8');
+  if (!/\.html?$/i.test(abs)) return raw;
+
+  const extras: string[] = [];
+  const assetRe = /(?:src|href)=["']([^"']+)["']/gi;
+  const seen = new Set<string>();
+  let m: RegExpExecArray | null;
+  while ((m = assetRe.exec(raw)) !== null) {
+    const ref = (m[1] ?? '').split('?')[0]?.split('#')[0] ?? '';
+    if (!ref || /^(https?:)?\/\//i.test(ref) || ref.startsWith('data:')) continue;
+    if (!/\.(css|js|mjs|ts)$/i.test(ref)) continue;
+    const relPath = ref.startsWith('/') ? ref.slice(1) : ref;
+    const localFile = resolve(baseDir, relPath);
+    if (seen.has(localFile) || !existsSync(localFile) || !statSync(localFile).isFile()) continue;
+    seen.add(localFile);
+    extras.push(readFileSync(localFile, 'utf8'));
+  }
+  return extras.length ? `${raw}\n${extras.join('\n')}` : raw;
+}
+
 export function auditCommand(filePath: string): AuditReport {
-  return auditGame(readFileSync(resolve(filePath), 'utf8'));
+  return auditGame(collectAuditSource(filePath));
 }

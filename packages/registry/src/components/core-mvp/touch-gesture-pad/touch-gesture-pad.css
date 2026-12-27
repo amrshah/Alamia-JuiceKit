@@ -1,0 +1,84 @@
+@layer juicekit {
+  .jui-gesture-pad {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: auto;
+    overflow: hidden;
+  }
+  .jui-gesture-pad[data-enabled='false'] {
+    pointer-events: none;
+    opacity: 0;
+  }
+  .jui-gp-ring {
+    position: absolute;
+    width: 108px;
+    height: 108px;
+    margin-left: -54px;
+    margin-top: -54px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background: rgba(15, 23, 42, 0.18);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transform: scale(0.82);
+    transition: opacity 110ms ease, transform 110ms ease;
+    pointer-events: none;
+  }
+  .jui-gp-ring[data-active='true'] {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .jui-gp-knob {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--j-primary, #f59e0b);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+  }
+  .jui-gp-jump-ring {
+    position: absolute;
+    width: 78px;
+    height: 78px;
+    margin-left: -39px;
+    margin-top: -39px;
+    border-radius: 999px;
+    border: 3px solid var(--j-accent, #fbbf24);
+    background: rgba(251, 191, 36, 0.22);
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 90ms ease, transform 90ms ease;
+    pointer-events: none;
+  }
+  .jui-gp-jump-ring[data-active='true'] {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  .jui-gp-hint {
+    position: absolute;
+    inset-block-end: calc(var(--j-safe-bottom, 0px) + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.58);
+    color: #fff8eb;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .jui-gp-ring,
+    .jui-gp-jump-ring {
+      transition: none;
+    }
+  }
+}

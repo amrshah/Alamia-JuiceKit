@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,9 +33,9 @@ describe('@alamiasoft/juicekit-cli', () => {
       expect(readFileSync(authPath, 'utf8')).toContain('jk_test_123');
 
       const all = await listCommand({ registry: registryDist });
-      expect(all).toHaveLength(18);
+      expect(all).toHaveLength(19);
       const freeOnly = await listCommand({ registry: registryDist, tier: 'free' });
-      expect(freeOnly).toHaveLength(18);
+      expect(freeOnly).toHaveLength(19);
 
       const initRes = await initCommand({
         cwd,
@@ -75,6 +75,21 @@ describe('@alamiasoft/juicekit-cli', () => {
         '<meta name="viewport" content="width=device-width, viewport-fit=cover" /><div id="juice-overlay"></div><script src="juicekit.min.js"></script><script>Juice.init();</script>'
       );
       expect(auditCommand(htmlPath).passed).toBe(true);
+
+      // Audit command follows local relative CSS/JS assets (Vite multi-file build)
+      const distDir = join(cwd, 'dist');
+      mkdirSync(distDir, { recursive: true });
+      writeFileSync(
+        join(distDir, 'index.html'),
+        '<meta name="viewport" content="width=device-width, viewport-fit=cover" /><div id="juice-overlay"></div><link rel="stylesheet" href="./app.css" /><script type="module" src="./app.js"></script>'
+      );
+      writeFileSync(join(distDir, 'app.css'), '.jui-touch { touch-action: none; }');
+      writeFileSync(
+        join(distDir, 'app.js'),
+        "import { Juice } from '@alamiasoft/juicekit'; Juice.init();"
+      );
+      expect(auditCommand(distDir).passed).toBe(true);
+      expect(auditCommand(join(distDir, 'index.html')).passed).toBe(true);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }

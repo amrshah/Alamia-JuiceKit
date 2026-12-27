@@ -37,6 +37,7 @@ const VALUED_FLAGS = new Set([
   '--profile',
   '--title',
   '--levels',
+  '--dir',
 ]);
 
 interface ParsedArgs {
@@ -220,9 +221,11 @@ async function main(): Promise<void> {
       throw new Error(`Unknown gec subcommand "${sub}". Use: juicekit gec init | verify <file>`);
     }
   } else if (cmd === 'audit') {
-    const target = positionals[0] ?? 'index.html';
+    const target = flags.get('--dir') ?? positionals[0] ?? 'index.html';
     const report = auditCommand(resolve(cwd, target));
-    console.log(`Audit ${report.passed ? 'PASS' : 'FAIL'} (score ${report.score}/100)`);
+    console.log(
+      `Audit ${report.passed ? 'PASS' : 'FAIL'} (score ${report.score}/100, craft ${report.craftScore}/100, grade ${report.grade})`
+    );
     for (const issue of report.issues) {
       console.log(`  [${issue.severity.toUpperCase()}] ${issue.id}: ${issue.message}`);
     }

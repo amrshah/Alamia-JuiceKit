@@ -11,7 +11,7 @@
 
 ## What's Included (MIT)
 - **`@alamiasoft/juicekit`** (`packages/core`) — Zero-dep core engine (`ThemeEngine`, `AudioEngine`, `JuiceBus`, `SafeStore`, GEC v1.0 runtime, WebMCP bridge, Gamepad API, Share-Card).
-- **18 Free Registry Entries** (`packages/registry`) — Core tokens/audio + 16 free HUD/control/flow/shell widgets (supports `{ unstyled: true, slots }` headless mode).
+- **19 Free Registry Entries** (`packages/registry`) — Core tokens/audio + 17 free HUD/control/flow/shell widgets (incl. `touch-gesture-pad`, supports `{ unstyled: true, slots }` headless mode).
 - **`@alamiasoft/juicekit-cli`** (`packages/cli`) — `npx juicekit` installer (`init`, `add`, `theme`, `font`, `skin`, `art`, `gec`, `audit`).
 - **`@alamiasoft/juicekit-mcp`** (`packages/mcp-server`) — 8-tool Stdio & HTTP MCP server.
 - **`@alamiasoft/juicekit-qa`** (`packages/qa`) — 26-check `audit_game` (`craftScore` Grade S–D), 9-Gate Certifier, and Playtest Bot Runner.

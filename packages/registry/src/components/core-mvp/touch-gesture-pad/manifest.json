@@ -1,0 +1,11 @@
+{
+  "name": "touch-gesture-pad",
+  "pack": "core-mvp",
+  "tier": "free",
+  "version": "0.1.0",
+  "description": "Multi-touch floating swipe and gesture pad for mobile games (platformer split-zone, one-finger swipe, and swipe-4way modes).",
+  "registryDependencies": ["theme-tokens"],
+  "engines": ["vanilla", "phaser", "pixi", "three"],
+  "cssTokens": ["--j-primary", "--j-accent", "--j-safe-bottom"],
+  "audioHooks": ["jump", "click"]
+}

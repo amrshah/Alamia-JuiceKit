@@ -21,7 +21,7 @@ describe('@alamiasoft/juicekit-mcp', () => {
 
   it('lists components and enforces Pro API key gating', () => {
     const list = executeMcpTool('list_components', { tier: 'free' }, { registryDir }) as unknown[];
-    expect(list).toHaveLength(18);
+    expect(list).toHaveLength(19);
 
     const free = executeMcpTool('get_component', { name: 'score-combo-hud' }, { registryDir }) as {
       name: string;

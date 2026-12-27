@@ -15,14 +15,14 @@ describe('Registry Compiler & AI Docs Generator (MIT OSS)', () => {
     const outDir = mkdtempSync(join(tmpdir(), 'juicekit-reg-oss-'));
     try {
       const result = compileRegistry({ componentsDir, outDir, coreTokensPath });
-      expect(result.index.components).toHaveLength(18);
-      expect(result.freeCount).toBe(18);
+      expect(result.index.components).toHaveLength(19);
+      expect(result.freeCount).toBe(19);
       expect(result.proCount).toBe(0);
 
       const indexParsed = RegistryIndexSchema.parse(
         JSON.parse(readFileSync(join(outDir, 'index.json'), 'utf8'))
       );
-      expect(indexParsed.components).toHaveLength(18);
+      expect(indexParsed.components).toHaveLength(19);
 
       const docs = generateAiDocs(result.index, result.manifests, outDir);
       expect(docs.llmsTxtBytes).toBeLessThan(LLMS_TXT_MAX_BYTES);

@@ -3,6 +3,7 @@ import type { AudioConfig, ThemePalette } from '@alamiasoft/juicekit-schema';
 export interface JuiceEvents {
   'hp:change': { current: number; max: number; delta?: number };
   'score:add': { points: number; total: number; x?: number; y?: number; crit?: boolean };
+  'score:reset': { total: number };
   'combo:hit': { step: number; x?: number; y?: number };
   'stage:clear': { stage: number; stars: number; score: number };
   'player:dead': { score: number; canRevive?: boolean };

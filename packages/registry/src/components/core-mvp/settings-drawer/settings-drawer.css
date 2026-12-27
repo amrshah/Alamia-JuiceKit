@@ -2,7 +2,9 @@
   .jui-settings { display: flex; flex-direction: column; gap: 0.6rem; min-width: 240px; }
   .jui-settings-modal { max-height: 82dvh; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .jui-set-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem; }
-  .jui-set-row input { touch-action: pan-y manipulation; }
+  .jui-set-row input,
+  .jui-set-row select { touch-action: pan-y manipulation; }
   .jui-set-row input[type='range'] { width: 110px; accent-color: var(--j-primary); }
+  .jui-ctrl-sel { min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--j-border-color, rgba(148,163,184,0.45)); background: var(--j-surface-2, #fffdf9); color: var(--j-text, #1f2937); font-weight: 700; font-size: 0.78rem; }
   .jui-settings-close { min-height: 44px; min-width: 44px; width: 100%; }
 }
