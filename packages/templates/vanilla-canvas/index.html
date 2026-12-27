@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JuiceKit — Vanilla Canvas Starter</title>
+  <link rel="stylesheet" href="https://cdn.juicekit.dev/v1/tokens.css" />
+  <script src="https://cdn.juicekit.dev/v1/juicekit.min.js"></script>
+</head>
+<body style="margin:0;background:#070a14;overflow:hidden;">
+  <canvas id="game" style="display:block;width:100vw;height:100vh;touch-action:none;"></canvas>
+  <div id="juice-overlay">
+    <div class="jui-corner-start jui-panel jui-interactive">Score: <strong id="sc">0</strong></div>
+    <button id="tap" class="jui-btn jui-corner-end jui-touch" type="button">Strike</button>
+  </div>
+  <script>
+    Juice.init({ theme: 'cyber', audioPack: 'arcade', enableWebMcp: true, enableGamepad: true });
+    const c = document.getElementById('game');
+    const ctx = c.getContext('2d');
+    const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+    addEventListener('resize', resize); resize();
+    let p = Juice.theme.getPalette();
+    Juice.theme.onChange((next) => { p = next; });
+    Juice.on('score:add', ({ total }) => { document.getElementById('sc').textContent = total; });
+    document.getElementById('tap').addEventListener('click', () => Juice.hud.score.add(100, { crit: true }));
+    function loop() {
+      ctx.fillStyle = p.bg; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = p.primary; ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, 42, 0, Math.PI * 2); ctx.fill();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

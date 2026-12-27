@@ -1,0 +1,23 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Canonical CSS custom properties, @layer juicekit isolation, safe-area vars, z-index scale, and preset switcher.",
+  "registryDependencies": [],
+  "cssTokens": [
+    "--j-primary",
+    "--j-secondary",
+    "--j-accent",
+    "--j-radius",
+    "--j-depth",
+    "--j-z-hud"
+  ],
+  "audioHooks": [],
+  "name": "theme-tokens",
+  "pack": "core"
+}

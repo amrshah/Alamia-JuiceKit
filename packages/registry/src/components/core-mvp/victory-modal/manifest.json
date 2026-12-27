@@ -1,0 +1,27 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Staggered 3-star reveal modal with animated score tally, New Best ribbon, and Share-Card hook.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-accent",
+    "--j-z-modals"
+  ],
+  "audioHooks": [
+    "victory",
+    "star",
+    "click"
+  ],
+  "name": "victory-modal",
+  "pack": "core-mvp"
+}

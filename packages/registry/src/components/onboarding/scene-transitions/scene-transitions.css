@@ -1,0 +1,10 @@
+@layer juicekit {
+  .jui-trans-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .jui-trans { position: fixed; inset: 0; z-index: var(--j-z-transitions, 700); pointer-events: none; background: var(--j-bg); }
+  .jui-trans-iris { animation: jui-iris 550ms ease-in-out forwards; }
+  .jui-trans-curtain { animation: jui-curtain 550ms ease-in-out forwards; background: var(--j-primary); }
+  .jui-trans-flash { animation: jui-flash 450ms ease-out forwards; background: #fff; }
+  @keyframes jui-iris { 0% { clip-path: circle(0% at 50% 50%); } 50% { clip-path: circle(120% at 50% 50%); } 100% { clip-path: circle(0% at 50% 50%); } }
+  @keyframes jui-curtain { 0% { transform: translateX(-100%); } 50% { transform: translateX(0%); } 100% { transform: translateX(100%); } }
+  @keyframes jui-flash { 0% { opacity: 0; } 30% { opacity: 0.9; } 100% { opacity: 0; } }
+}

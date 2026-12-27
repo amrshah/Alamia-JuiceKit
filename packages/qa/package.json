@@ -1,0 +1,22 @@
+{
+  "name": "@alamiasoft/juicekit-qa",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Game audit linter, portable 8-Gate Certifier, and autonomous WebMCP playtest bot runner for JuiceKit by AlamiaSoft",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alamiasoft/juicekit-schema": "workspace:*"
+  }
+}

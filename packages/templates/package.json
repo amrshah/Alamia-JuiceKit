@@ -1,0 +1,10 @@
+{
+  "name": "@alamiasoft/juicekit-templates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Engine starter templates (Vanilla Canvas, Phaser 3, PixiJS, Three.js, Google AI Studio) and refactored JuiceKit showcase games",
+  "devDependencies": {
+    "@alamiasoft/juicekit-qa": "workspace:*"
+  }
+}

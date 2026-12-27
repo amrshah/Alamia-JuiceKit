@@ -1,0 +1,25 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Zero-dependency procedural Web Audio synth with 4 sound packs, pitch offset, auto-unlock, and 25 semantic hooks.",
+  "registryDependencies": [],
+  "cssTokens": [],
+  "audioHooks": [
+    "click",
+    "hover",
+    "combo",
+    "star",
+    "victory",
+    "defeat",
+    "error",
+    "coin"
+  ],
+  "name": "audio-synth",
+  "pack": "core"
+}

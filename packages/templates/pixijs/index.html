@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JuiceKit — PixiJS Starter</title>
+  <script src="https://cdn.juicekit.dev/v1/juicekit.min.js"></script>
+</head>
+<body style="margin:0;background:#070a14;overflow:hidden;">
+  <div id="pixi-root" style="width:100vw;height:100vh;touch-action:none;"></div>
+  <div id="juice-overlay">
+    <div class="jui-corner-start jui-panel jui-interactive">PixiJS + JuiceKit · HP: <strong id="hp">100</strong></div>
+    <button id="hit" class="jui-btn jui-corner-end jui-touch" type="button">Test Hit</button>
+  </div>
+  <script>
+    Juice.init({ theme: 'vapor', audioPack: 'casual', enableWebMcp: true });
+    // Glue pattern: attach PixiJS Application.canvas to #pixi-root and sync tint from Juice.theme.onChange
+    Juice.on('hp:change', ({ current }) => { document.getElementById('hp').textContent = current; });
+    document.getElementById('hit').addEventListener('click', () => {
+      const { current } = Juice.hud.hp.get();
+      Juice.hud.hp.set(Math.max(0, current - 15));
+      Juice.fx.flash();
+    });
+  </script>
+</body>
+</html>

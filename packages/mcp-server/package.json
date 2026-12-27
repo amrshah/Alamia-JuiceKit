@@ -1,0 +1,32 @@
+{
+  "name": "@alamiasoft/juicekit-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Stdio and HTTP/SSE Model Context Protocol (MCP) server for JuiceKit by AlamiaSoft",
+  "bin": {
+    "juicekit-mcp": "./dist/stdio.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./http": {
+      "types": "./dist/http.d.ts",
+      "import": "./dist/http.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alamiasoft/juicekit": "workspace:*",
+    "@alamiasoft/juicekit-qa": "workspace:*",
+    "@alamiasoft/juicekit-schema": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}

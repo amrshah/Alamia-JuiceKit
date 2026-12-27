@@ -1,0 +1,15 @@
+@layer juicekit {
+  .jui-vitals { width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 0.45rem; }
+  .jui-bar-head { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--j-text-muted); }
+  .jui-bar-track { position: relative; height: 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+  .jui-stam-track { height: 7px; }
+  .jui-bar-trail { position: absolute; inset-block: 0; inset-inline-start: 0; background: #fff; opacity: 0.75; transition: width 360ms ease; }
+  .jui-bar-fill { position: relative; height: 100%; border-radius: 999px; transition: width 90ms ease; }
+  .jui-hp-fill { background: linear-gradient(90deg, var(--j-secondary), var(--j-primary)); }
+  .jui-stam-fill { background: var(--j-accent); }
+  .jui-low-hp .jui-hp-fill { animation: jui-hp-pulse 650ms infinite alternate; }
+  @keyframes jui-hp-pulse { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+  @media (max-width: 520px) {
+    .jui-vitals { max-width: 170px; padding-inline: 0.6rem; gap: 0.3rem; }
+  }
+}

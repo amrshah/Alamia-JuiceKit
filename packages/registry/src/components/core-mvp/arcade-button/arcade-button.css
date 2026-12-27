@@ -1,0 +1,12 @@
+@layer juicekit {
+  .jui-arcade-btn { position: relative; overflow: hidden; min-width: 148px; }
+  .jui-cd-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+  .jui-cooling { opacity: 0.72; cursor: not-allowed; }
+}

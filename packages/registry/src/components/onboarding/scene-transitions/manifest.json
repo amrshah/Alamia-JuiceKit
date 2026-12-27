@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "One-line iris wipe, curtain, dissolve, and flash scene transitions with reduced-motion fallback.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-z-transitions"
+  ],
+  "audioHooks": [
+    "dash"
+  ],
+  "name": "scene-transitions",
+  "pack": "onboarding"
+}

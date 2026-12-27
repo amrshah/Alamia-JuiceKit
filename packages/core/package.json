@@ -1,0 +1,32 @@
+{
+  "name": "@alamiasoft/juicekit",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Zero-dependency core runtime engine for JuiceKit by AlamiaSoft (ThemeEngine, AudioEngine, SafeStore, JuiceBus, WebMCP, Gamepad API, ShareCard)",
+  "sideEffects": ["*.css"],
+  "main": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./gec": {
+      "types": "./dist/esm/flow/experience-flow.d.ts",
+      "import": "./dist/esm/flow/experience-flow.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./bundle": "./dist/juicekit.esm.min.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b && node scripts/build-bundle.mjs",
+    "typecheck": "tsc --noEmit",
+    "size": "node scripts/check-budget.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@alamiasoft/juicekit-schema": "workspace:*",
+    "esbuild": "^0.24.2"
+  }
+}

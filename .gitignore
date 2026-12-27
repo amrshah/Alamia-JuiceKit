@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-lib/
+*.tsbuildinfo
+coverage/
+.turbo/
+.next/
+dist-oss/
+apps/docs/public/kit/
+apps/docs/out/
+apps/docs/next-env.d.ts
+apps/edge/src/generated/
+.wrangler/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "juicekit": {
+      "command": "npx",
+      "args": ["-y", "@alamiasoft/juicekit-mcp"],
+      "env": {
+        "JUICEKIT_API_KEY": "${JUICEKIT_API_KEY}"
+      }
+    }
+  }
+}

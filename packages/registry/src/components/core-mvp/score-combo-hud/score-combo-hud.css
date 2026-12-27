@@ -1,0 +1,23 @@
+@layer juicekit {
+  .jui-score-hud {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 190px;
+  }
+  .jui-score-meta { display: flex; flex-direction: column; line-height: 1.1; }
+  .jui-score-label { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--j-text-muted); }
+  .jui-score-val { font-size: 1.45rem; font-variant-numeric: tabular-nums; color: var(--j-text); }
+  .jui-combo-wrap { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+  .jui-combo-ring { width: 44px; height: 44px; transform: rotate(-90deg); }
+  .jui-combo-track { fill: none; stroke: var(--j-border-color); stroke-width: 4; }
+  .jui-combo-fill { fill: none; stroke: var(--j-accent); stroke-width: 4; stroke-linecap: round; }
+  .jui-combo-text { position: absolute; font-size: 0.78rem; font-weight: 800; color: var(--j-accent); }
+  .jui-pop { animation: jui-score-pop 180ms ease; }
+  @keyframes jui-score-pop { 50% { transform: scale(1.06); } }
+  @media (max-width: 520px) {
+    .jui-score-hud { min-width: 0; gap: 0.45rem; padding-inline: 0.6rem; }
+    .jui-score-val { font-size: 1.15rem; }
+    .jui-combo-wrap, .jui-combo-ring { width: 34px; height: 34px; }
+  }
+}

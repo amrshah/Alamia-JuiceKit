@@ -1,0 +1,28 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Tactile 3D extruded arcade button with SVG radial cooldown sweep, haptics, and Gamepad glyph slot.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-depth",
+    "--j-radius",
+    "--j-glow"
+  ],
+  "audioHooks": [
+    "click",
+    "super",
+    "locked"
+  ],
+  "name": "arcade-button",
+  "pack": "core-mvp"
+}

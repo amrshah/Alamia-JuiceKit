@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Dual-mode virtual thumbstick with explicit pointerId multi-touch tracking, dead-zone, spring return, and normalized (x, y) output.",
+  "registryDependencies": [
+    "theme-tokens"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-accent",
+    "--j-border-color"
+  ],
+  "audioHooks": [],
+  "name": "virtual-thumbstick",
+  "pack": "core-mvp"
+}

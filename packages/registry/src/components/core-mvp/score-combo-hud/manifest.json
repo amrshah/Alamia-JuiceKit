@@ -1,0 +1,27 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Animated rolling score odometer with scale-pop and decaying SVG combo multiplier ring.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-accent",
+    "--j-radius",
+    "--j-depth"
+  ],
+  "audioHooks": [
+    "combo",
+    "click"
+  ],
+  "name": "score-combo-hud",
+  "pack": "core-mvp"
+}

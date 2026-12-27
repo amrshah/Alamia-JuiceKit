@@ -1,0 +1,26 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Slide-in achievement and unlock banner with icon badge, shine sweep, and non-blocking queue.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-accent",
+    "--j-radius",
+    "--j-z-toasts"
+  ],
+  "audioHooks": [
+    "toast"
+  ],
+  "name": "achievement-toast",
+  "pack": "core-mvp"
+}

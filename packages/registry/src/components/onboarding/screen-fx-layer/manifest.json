@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Zero-canvas-overhead screen flash, low-HP vignette, chromatic pulse, and container shake.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-secondary",
+    "--j-z-fx"
+  ],
+  "audioHooks": [
+    "hit"
+  ],
+  "name": "screen-fx-layer",
+  "pack": "onboarding"
+}

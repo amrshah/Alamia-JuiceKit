@@ -1,0 +1,26 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Asset-promise progress bar with rotating tips and Tap-to-Play Web Audio unlock gate.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-accent",
+    "--j-z-preloader"
+  ],
+  "audioHooks": [
+    "unlock",
+    "click"
+  ],
+  "name": "smart-preloader",
+  "pack": "onboarding"
+}

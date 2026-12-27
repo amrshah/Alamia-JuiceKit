@@ -1,0 +1,9 @@
+@layer juicekit {
+  .jui-safe-sim { display: flex; flex-direction: column; gap: 0.5rem; }
+  .jui-safe-screen { position: relative; min-height: 76px; border-radius: 14px; border: 2px solid var(--j-primary); padding: 18px 16px; background: rgba(0, 0, 0, 0.3); display: grid; place-items: center; font-size: 0.78rem; }
+  .jui-safe-screen[data-preset='iphone'] { padding-block-start: 28px; padding-block-end: 22px; }
+  .jui-safe-screen[data-preset='android'] { padding-inline: 28px; }
+  .jui-notch { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 42px; height: 8px; border-radius: 99px; background: #000; }
+  .jui-safe-btns { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .jui-safe-btns button { border: 1px solid var(--j-border-color); background: transparent; color: var(--j-text); border-radius: 8px; padding: 0.28rem 0.55rem; font-size: 0.72rem; cursor: pointer; }
+}

@@ -1,0 +1,6 @@
+@layer juicekit {
+  .jui-audio-badge {
+    font-size: 0.75rem;
+    color: var(--j-text-muted);
+  }
+}

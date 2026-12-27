@@ -1,0 +1,7 @@
+dist/
+dist-lib/
+dist-oss/
+node_modules/
+prototypes/
+coverage/
+*.d.ts

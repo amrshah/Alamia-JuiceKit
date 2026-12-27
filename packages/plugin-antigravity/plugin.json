@@ -1,0 +1,12 @@
+{
+  "name": "juicekit",
+  "displayName": "JuiceKit by AlamiaSoft",
+  "version": "0.1.0",
+  "description": "AI-native HTML5, Canvas & WebGL Game UI, Procedural Web Audio, Theme Studio, QA Certifier, and Portal Shell plugin powered by @alamiasoft/juicekit-mcp.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Scaffold a responsive mobile-first arcade game wired to JuiceKit by AlamiaSoft and verify it with audit_game",
+    "List available JuiceKit components and install arcade-button, score-combo-hud, and victory-modal",
+    "Generate a Cyber Neon CSS token palette and procedural Web Audio combo synth hook using JuiceKit MCP"
+  ]
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JuiceKit — Three.js 3D Starter</title>
+  <script src="https://cdn.juicekit.dev/v1/juicekit.min.js"></script>
+</head>
+<body style="margin:0;background:#070a14;overflow:hidden;">
+  <canvas id="webgl" style="display:block;width:100vw;height:100vh;touch-action:none;"></canvas>
+  <div id="juice-overlay">
+    <div class="jui-corner-start jui-panel jui-interactive">Three.js + JuiceKit (v1.1 3D Pack ready)</div>
+    <button id="pulse" class="jui-btn jui-corner-end jui-touch" type="button">Pulse FX</button>
+  </div>
+  <script>
+    Juice.init({ theme: 'acid', audioPack: 'scifi', enableWebMcp: true, enableGamepad: true });
+    // Glue pattern: sync Three.js fog/emissive colors inside Juice.theme.onChange((palette) => ...)
+    document.getElementById('pulse').addEventListener('click', () => {
+      Juice.fx.flyCoins(innerWidth / 2, innerHeight / 2, 5);
+    });
+  </script>
+</body>
+</html>

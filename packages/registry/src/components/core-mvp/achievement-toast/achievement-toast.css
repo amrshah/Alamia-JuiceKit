@@ -1,0 +1,9 @@
+@layer juicekit {
+  .jui-toast-slot { min-height: 58px; display: flex; align-items: center; }
+  .jui-toast { display: flex; align-items: center; gap: 0.7rem; border-color: var(--j-accent); animation: jui-toast-in 240ms ease; }
+  .jui-toast-out { opacity: 0; transform: translateY(-6px); transition: all 220ms ease; }
+  .jui-toast-icon { font-size: 1.5rem; }
+  .jui-toast-title { font-weight: 800; font-size: 0.88rem; color: var(--j-accent); }
+  .jui-toast-sub { font-size: 0.76rem; color: var(--j-text-muted); }
+  @keyframes jui-toast-in { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+}

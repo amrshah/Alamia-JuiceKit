@@ -1,0 +1,8 @@
+@layer juicekit {
+  .jui-timer { display: inline-flex; align-items: baseline; gap: 0.65rem; font-variant-numeric: tabular-nums; }
+  .jui-timer-label { font-size: 0.7rem; color: var(--j-text-muted); font-weight: 700; }
+  .jui-timer-val { font-size: 1.55rem; color: var(--j-primary); }
+  .jui-timer-urgent { border-color: var(--j-secondary); animation: jui-timer-beat 500ms infinite alternate; }
+  .jui-timer-urgent .jui-timer-val { color: var(--j-secondary); }
+  @keyframes jui-timer-beat { from { transform: scale(1); } to { transform: scale(1.06); } }
+}

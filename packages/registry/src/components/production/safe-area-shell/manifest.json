@@ -1,0 +1,23 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Responsive safe-area container handling iOS notches, Android cutouts/gesture bars, and ResizeObserver scaling.",
+  "registryDependencies": [
+    "theme-tokens"
+  ],
+  "cssTokens": [
+    "--j-safe-top",
+    "--j-safe-bottom",
+    "--j-safe-left",
+    "--j-safe-right"
+  ],
+  "audioHooks": [],
+  "name": "safe-area-shell",
+  "pack": "production"
+}

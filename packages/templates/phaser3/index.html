@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JuiceKit — Phaser 3 Starter</title>
+  <script src="https://cdn.juicekit.dev/v1/juicekit.min.js"></script>
+</head>
+<body style="margin:0;background:#070a14;overflow:hidden;">
+  <div id="phaser-root" style="width:100vw;height:100vh;touch-action:none;"></div>
+  <div id="juice-overlay">
+    <div class="jui-corner-start jui-panel jui-interactive">Phaser 3 + JuiceKit · Score: <strong id="sc">0</strong></div>
+    <button id="btn" class="jui-btn jui-corner-end jui-touch" type="button">Combo +1</button>
+  </div>
+  <script>
+    Juice.init({ theme: 'scifi', audioPack: 'scifi', enableWebMcp: true });
+    // Glue pattern: mount Phaser.Game into #phaser-root, emit Juice events from Scene update/collisions
+    Juice.on('score:add', ({ total }) => { document.getElementById('sc').textContent = total; });
+    document.getElementById('btn').addEventListener('click', () => {
+      Juice.emit('combo:hit', { step: 3 });
+      Juice.hud.score.add(150);
+    });
+  </script>
+</body>
+</html>

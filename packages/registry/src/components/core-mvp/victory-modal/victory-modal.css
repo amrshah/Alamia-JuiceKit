@@ -1,0 +1,11 @@
+@layer juicekit {
+  .jui-victory-preview { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+  .jui-v-stars, .jui-v-stars-big { font-size: 1.5rem; color: var(--j-accent); display: flex; gap: 0.4rem; }
+  .jui-v-stars-big { font-size: 2.4rem; justify-content: center; }
+  .jui-star { opacity: 0.3; transform: scale(0.7); transition: all 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .jui-star-pop { opacity: 1; transform: scale(1.15); }
+  .jui-modal-backdrop { position: fixed; inset: 0; z-index: var(--j-z-modals, 500); background: rgba(4, 7, 15, 0.78); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 1rem; }
+  .jui-modal-card { min-width: 280px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.4rem; }
+  .jui-new-best { font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--j-secondary); color: var(--j-secondary-fg); }
+  .jui-v-score { font-size: 1.9rem; font-weight: 900; color: var(--j-primary); font-variant-numeric: tabular-nums; }
+}

@@ -1,0 +1,27 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Instant damage drop health bar with delayed catch-up trail, low-HP pulse, and stamina meter.",
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-secondary",
+    "--j-accent",
+    "--j-radius"
+  ],
+  "audioHooks": [
+    "hit",
+    "unlock"
+  ],
+  "name": "health-stamina-bar",
+  "pack": "core-mvp"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@alamiasoft/juicekit-registry",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Modular component registry, manifest compiler, validator, and AI docs generator (llms.txt / SKILL.md / AGENTS.md) for JuiceKit by AlamiaSoft",
+  "main": "./dist-lib/index.js",
+  "types": "./dist-lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-lib/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/run-build.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "node scripts/preview-server.mjs"
+  },
+  "dependencies": {
+    "@alamiasoft/juicekit-schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@alamiasoft/juicekit": "workspace:*"
+  }
+}

@@ -1,0 +1,185 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import {
+  addCommand,
+  artPromptCommand,
+  auditCommand,
+  diffCommand,
+  fontAddCommand,
+  fontListCommand,
+  gecInitCommand,
+  gecVerifyCommand,
+  initCommand,
+  listCommand,
+  loginCommand,
+  skinImportCommand,
+  skinListCommand,
+  themeCommand,
+} from '../src/index.js';
+
+const registryDist = resolve(dirname(fileURLToPath(import.meta.url)), '../../registry/dist');
+const binPath = resolve(dirname(fileURLToPath(import.meta.url)), '../dist/bin.js');
+
+describe('@alamiasoft/juicekit-cli', () => {
+  it('runs init, list, transitive add, theme, diff, login, and audit against local registry', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'juicekit-cli-'));
+    try {
+      const authPath = join(cwd, 'auth.json');
+      loginCommand({ apiKey: 'jk_test_123', authPath });
+      expect(readFileSync(authPath, 'utf8')).toContain('jk_test_123');
+
+      const all = await listCommand({ registry: registryDist });
+      expect(all).toHaveLength(18);
+      const freeOnly = await listCommand({ registry: registryDist, tier: 'free' });
+      expect(freeOnly).toHaveLength(18);
+
+      const initRes = await initCommand({
+        cwd,
+        engine: 'vanilla',
+        outDir: 'src/game-ui',
+        theme: 'cyber',
+        registry: registryDist,
+      });
+      expect(initRes.installed).toEqual(['theme-tokens', 'audio-synth']);
+
+      // Resolves and installs Free MIT components cleanly
+      const added = await addCommand({
+        cwd,
+        names: ['arcade-button', 'score-combo-hud'],
+        registry: registryDist,
+      });
+      expect(added.installed).toContain('arcade-button');
+      expect(added.installed).toContain('score-combo-hud');
+
+      // Theme override
+      const themeRes = themeCommand({ cwd, presetOrFile: 'sunset' });
+      expect(themeRes.preset).toBe('sunset');
+      expect(readFileSync(themeRes.cssPath, 'utf8')).toContain('--j-primary: #FF5E3A;');
+
+      // Diff detects unchanged then modified
+      const before = await diffCommand({ cwd, name: 'arcade-button', registry: registryDist });
+      expect(before.every((r) => r.status === 'unchanged')).toBe(true);
+
+      writeFileSync(join(cwd, 'src/game-ui/components/arcade-button.js'), '// custom edit\n');
+      const after = await diffCommand({ cwd, name: 'arcade-button', registry: registryDist });
+      expect(after.some((r) => r.status === 'modified')).toBe(true);
+
+      // Audit command
+      const htmlPath = join(cwd, 'game.html');
+      writeFileSync(
+        htmlPath,
+        '<meta name="viewport" content="width=device-width, viewport-fit=cover" /><div id="juice-overlay"></div><script src="juicekit.min.js"></script><script>Juice.init();</script>'
+      );
+      expect(auditCommand(htmlPath).passed).toBe(true);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it('parses valued flags cleanly in subprocess CLI invocation', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'juicekit-cli-bin-'));
+    try {
+      execFileSync(
+        process.execPath,
+        [binPath, 'init', '--engine', 'vanilla', '--out', 'src/ui', '--registry', registryDist],
+        { cwd, encoding: 'utf8' }
+      );
+      const out = execFileSync(
+        process.execPath,
+        [binPath, 'add', 'arcade-button', '--registry', registryDist],
+        { cwd, encoding: 'utf8' }
+      );
+      expect(out).toContain('arcade-button');
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it('lists 16+ font packs and writes default + mocked self-hosted .woff2 font CSS', async () => {
+    const packs = fontListCommand();
+    expect(packs.length).toBeGreaterThanOrEqual(16);
+
+    const cwd = mkdtempSync(join(tmpdir(), 'juicekit-cli-font-'));
+    try {
+      const def = await fontAddCommand({ cwd, packId: 'pixel', outDir: 'assets/ui' });
+      expect(def.selfHosted).toBe(false);
+      expect(readFileSync(def.cssPath, 'utf8')).toContain('--j-font-display:');
+      expect(readFileSync(def.cssPath, 'utf8')).toContain('Press Start 2P');
+
+      const mockFetch = (async (url: string) => {
+        if (String(url).includes('fonts.googleapis.com')) {
+          return new Response(
+            "@font-face { font-family: 'Silkscreen'; src: url(https://fonts.gstatic.com/s/silkscreen/v1/test.woff2) format('woff2'); }",
+            { status: 200 }
+          );
+        }
+        return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 });
+      }) as typeof fetch;
+
+      const hosted = await fontAddCommand({
+        cwd,
+        packId: 'retro-16bit',
+        outDir: 'assets/ui',
+        selfHost: true,
+        fetchImpl: mockFetch,
+      });
+      expect(hosted.selfHosted).toBe(true);
+      expect(hosted.fontFiles).toHaveLength(1);
+      const hostedCss = readFileSync(hosted.cssPath, 'utf8');
+      expect(hostedCss).toContain('./retro-16bit/retro-16bit-1.woff2');
+      expect(hostedCss).not.toContain('fonts.gstatic.com');
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it('lists reference skins, imports Figma tokens folder, and compiles art prompt', () => {
+    expect(skinListCommand().length).toBeGreaterThanOrEqual(4);
+    const cwd = mkdtempSync(join(tmpdir(), 'juicekit-cli-skin-'));
+    try {
+      const figDir = join(cwd, 'figma');
+      writeFileSync(
+        join(cwd, 'tokens.json'),
+        JSON.stringify({ color: { primary: { $value: '#0F766E' } } })
+      );
+      const res = skinImportCommand({ inputPath: cwd, outDir: join(figDir, 'out') });
+      expect(res.skin.tokens['--j-primary']).toBe('#0F766E');
+
+      const prompt = artPromptCommand({
+        style: 'pixel',
+        recipe: 'ui_badge_sheet',
+        subject: 'Loot icons',
+        provider: 'manual',
+      });
+      expect(prompt.ready).toBe(true);
+      expect(prompt.compiled.grid).toEqual({ cols: 4, rows: 2 });
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it('initializes and verifies a GEC v1.0 contract + test plan', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'juicekit-cli-gec-'));
+    try {
+      const init = gecInitCommand({
+        cwd,
+        gameId: 'stack-pop',
+        title: 'Stack Pop',
+        profile: 'arcade-meta',
+        totalLevels: 6,
+      });
+      expect(init.contract.profile).toBe('arcade-meta');
+      expect(init.testPlan.steps.length).toBeGreaterThanOrEqual(6);
+
+      const verified = gecVerifyCommand(init.contractPath);
+      expect(verified.report.passed).toBe(true);
+      expect(verified.report.scorePct).toBe(100);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+});

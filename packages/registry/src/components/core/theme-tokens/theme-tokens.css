@@ -1,0 +1,8 @@
+@layer juicekit {
+  #juice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--j-z-hud, 100);
+    pointer-events: none;
+  }
+}

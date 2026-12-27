@@ -1,0 +1,6 @@
+@layer juicekit {
+  .jui-fx-flash { position: fixed; inset: 0; z-index: var(--j-z-fx, 300); pointer-events: none; animation: jui-fx-fade 220ms ease-out forwards; }
+  .jui-shake { animation: jui-shake-kf 280ms ease; }
+  @keyframes jui-fx-fade { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes jui-shake-kf { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+}

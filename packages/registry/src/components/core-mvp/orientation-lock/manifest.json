@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "engines": [
+    "vanilla",
+    "phaser",
+    "pixi",
+    "three"
+  ],
+  "tier": "free",
+  "description": "Auto-detecting portrait/landscape rotation lock prompt safe for resize observers.",
+  "registryDependencies": [
+    "theme-tokens"
+  ],
+  "cssTokens": [
+    "--j-primary",
+    "--j-z-orientation"
+  ],
+  "audioHooks": [],
+  "name": "orientation-lock",
+  "pack": "core-mvp"
+}

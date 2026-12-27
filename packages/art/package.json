@@ -1,0 +1,26 @@
+{
+  "name": "@alamiasoft/juicekit-art",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tool-agnostic SkinPack Forge for JuiceKit by AlamiaSoft (Parametric SVG, Aseprite/Kenney/Figma/Chroma PNG importer, 9-slice detector, Art Bible prompt compiler, pluggable ArtProviderAdapter)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./svg": {
+      "types": "./dist/parametric-svg.d.ts",
+      "import": "./dist/parametric-svg.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alamiasoft/juicekit-schema": "workspace:*"
+  }
+}

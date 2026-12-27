@@ -1,0 +1,4 @@
+@layer juicekit {
+  .jui-pwa { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.8rem; }
+  .jui-pwa small { color: var(--j-text-muted); }
+}
