@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -85,6 +85,43 @@ describe('Engine Templates & Refactored Showcase Games', () => {
     expect(audit.score).toBeGreaterThanOrEqual(95);
     expect(audit.craftScore).toBeGreaterThanOrEqual(95);
     expect(audit.grade).toBe('S');
+  });
+
+  it('demos/arcade-pack/index.html (+ built bundle & game chunks) passes 26-check auditGame() at Grade S and includes all 13 lazy game chunks', () => {
+    const dir = join(root, 'demos/arcade-pack');
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    const cssMatch = /href="\.\/([^"]+\.css)"/.exec(html);
+    const cssSrc = cssMatch?.[1] ? readFileSync(join(dir, cssMatch[1]), 'utf8') : '';
+    const assetFiles = readdirSync(join(dir, 'assets'));
+    const allJsSrc = assetFiles
+      .filter((f) => f.endsWith('.js'))
+      .map((f) => readFileSync(join(dir, 'assets', f), 'utf8'))
+      .join('\n');
+    const audit = auditGame(`${html}\n${cssSrc}\n${allJsSrc}`);
+    expect(audit.passed).toBe(true);
+    expect(audit.score).toBeGreaterThanOrEqual(95);
+    expect(audit.craftScore).toBeGreaterThanOrEqual(95);
+    expect(audit.grade).toBe('S');
+    expect(allJsSrc).toContain('feed:disengage');
+    expect(allJsSrc).toContain('feed:engage');
+
+    for (const prefix of [
+      'blinkKatana-',
+      'voidSwallower-',
+      'orbAlchemy-',
+      'neonDrift-',
+      'sliceOrbit-',
+      'stackPulse-',
+      'ricochetVault-',
+      'hexaSurge-',
+      'gravityFlipDash-',
+      'slingKnight-',
+      'crumbleClimb-',
+      'vanguardIX-',
+      'sunbeamDrift-',
+    ]) {
+      expect(assetFiles.some((f) => f.startsWith(prefix) && f.endsWith('.js'))).toBe(true);
+    }
   });
 
   it('certifies refactored Aegis Drift and Juice Runner at 100%', () => {

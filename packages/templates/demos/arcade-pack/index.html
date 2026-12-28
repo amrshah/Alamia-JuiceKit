@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b14" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E"
+    />
+    <title>JuiceKit Arcade Pack — Showcase</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-ePyKMk6-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CFXtM0U7.css">
+  </head>
+  <body>
+    <main id="game-shell" class="ap-shell">
+      <header class="ap-top-bar" aria-label="Game status and actions">
+        <div class="ap-status-group">
+          <div id="ap-stage-chip" class="ap-stage-chip">Loading…</div>
+          <div id="ap-timer-chip" class="ap-timer-chip">—</div>
+        </div>
+        <div class="ap-hud-actions" aria-label="Game controls">
+          <button
+            id="btn-settings"
+            class="ap-icon-btn jui-interactive"
+            type="button"
+            aria-label="Settings"
+          >
+            ⚙
+          </button>
+          <button
+            id="btn-pause"
+            class="ap-icon-btn jui-interactive"
+            type="button"
+            aria-label="Pause"
+          >
+            ⏸
+          </button>
+        </div>
+      </header>
+
+      <div class="ap-stage-row">
+        <aside class="ap-side-panel ap-side-left" aria-label="Controls and game info">
+          <div id="ap-game-emblem" class="ap-emblem"></div>
+          <h2 id="ap-game-title">Arcade Pack</h2>
+          <p id="ap-game-subtitle" class="ap-side-sub"></p>
+          <ul id="ap-controls-list"></ul>
+        </aside>
+
+        <div class="ap-stage-frame">
+          <canvas
+            id="game-canvas"
+            tabindex="0"
+            aria-label="JuiceKit showcase game canvas"
+          ></canvas>
+        </div>
+
+        <aside class="ap-side-panel ap-side-right" aria-label="Stage objective">
+          <h2>Stage Info</h2>
+          <p id="ap-stage-goal" class="ap-side-sub"></p>
+          <p id="ap-engine-badge" class="ap-stage-badge"></p>
+          <div class="ap-stage-nav">
+            <label for="ap-game-picker">Switch Game</label>
+            <select id="ap-game-picker" class="ap-select jui-interactive"></select>
+          </div>
+        </aside>
+      </div>
+
+      <div id="ap-touch-bar" class="ap-touch-bar" aria-label="Touch controls">
+        <div id="ap-stick-zone" class="ap-stick-zone"></div>
+        <div id="ap-action-cluster" class="ap-action-cluster"></div>
+      </div>
+
+      <div id="juice-overlay" aria-live="polite"></div>
+      <div id="ap-toast-host" class="ap-toast-host" aria-live="polite"></div>
+      <div id="ap-xray-layer" class="ap-xray-layer" hidden></div>
+    </main>
+  </body>
+</html>

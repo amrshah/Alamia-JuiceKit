@@ -23,6 +23,11 @@ describe('Antigravity Plugin Bundle', () => {
     };
     expect(mcp.mcpServers.juicekit.args).toContain('@alamiasoft/juicekit-mcp');
     expect(readFileSync(join(root, 'skills/juicekit/SKILL.md'), 'utf8')).toContain('audit_game');
+    const kaplaySkill = readFileSync(join(root, 'skills/juicekit-kaplay-game/SKILL.md'), 'utf8');
+    expect(kaplaySkill).toContain('createKaplayJuicePlugin');
+    expect(kaplaySkill).toContain('mountKaplayAdapter');
+    expect(kaplaySkill).toContain('feed:disengage');
+    expect(kaplaySkill).toContain('Grade S');
     expect(existsSync(join(root, 'rules/AGENTS.md'))).toBe(true);
   });
 });
