@@ -114,6 +114,13 @@ describe('Engine Templates & Refactored Showcase Games', () => {
     expect(html).toContain('id="vb-mobile-telemetry"');
     expect(html).toMatch(/id="vb-touch-bar"[^>]*\bhidden\b/);
     expect(jsSrc).toContain('showTouchControls');
+    // Direct touch-drag regression: no platformer TouchGesturePad overlay, window-tracked pointermove/pointerup, no clipped duplicate canvas bar
+    expect(html).not.toContain('touch-gesture-layer');
+    expect(jsSrc).not.toContain('TouchGesturePad');
+    expect(jsSrc).toMatch(/window\.addEventListener\(["']pointermove["']/);
+    expect(jsSrc).toMatch(/window\.addEventListener\(["']pointerup["']/);
+    expect(jsSrc).toContain('preventDefault');
+    expect(jsSrc).not.toContain('GOLD PEGS ');
   });
 
   it('demos/arcade-pack/index.html (+ built bundle & game chunks) passes 26-check auditGame() at Grade S and includes all 13 lazy game chunks', () => {
