@@ -87,6 +87,22 @@ describe('Engine Templates & Refactored Showcase Games', () => {
     expect(audit.grade).toBe('S');
   });
 
+  it('demos/vault-breaker/index.html (+ built bundle) passes 26-check auditGame() at Grade S and includes feed hooks', () => {
+    const dir = join(root, 'demos/vault-breaker');
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    const jsMatch = /src="\.\/([^"]+\.js)"/.exec(html);
+    const cssMatch = /href="\.\/([^"]+\.css)"/.exec(html);
+    const jsSrc = jsMatch?.[1] ? readFileSync(join(dir, jsMatch[1]), 'utf8') : '';
+    const cssSrc = cssMatch?.[1] ? readFileSync(join(dir, cssMatch[1]), 'utf8') : '';
+    const audit = auditGame(`${html}\n${cssSrc}\n${jsSrc}`);
+    expect(audit.passed).toBe(true);
+    expect(audit.score).toBeGreaterThanOrEqual(95);
+    expect(audit.craftScore).toBeGreaterThanOrEqual(95);
+    expect(audit.grade).toBe('S');
+    expect(jsSrc).toContain('feed:disengage');
+    expect(jsSrc).toContain('feed:engage');
+  });
+
   it('demos/arcade-pack/index.html (+ built bundle & game chunks) passes 26-check auditGame() at Grade S and includes all 13 lazy game chunks', () => {
     const dir = join(root, 'demos/arcade-pack');
     const html = readFileSync(join(dir, 'index.html'), 'utf8');

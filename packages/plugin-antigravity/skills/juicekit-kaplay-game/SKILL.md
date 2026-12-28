@@ -68,7 +68,7 @@ Use this skill whenever creating a new KAPLAY.js game or exporting a game from G
 
 4. **Non-Overlapping 3-Band Responsive Shell (Grade S Mobile Layout):**
    - Wrap `#game-shell` as a `display: flex; flex-direction: column; height: 100dvh; overflow: hidden;` layout:
-     1. Top HUD bar (`.top-bar`, `flex-shrink: 0; min-height: 54px`) for floor/stage chip, timer, Settings, and Pause.
+     1. Top HUD bar (`.top-bar`, `flex-shrink: 0; min-height: 54px; justify-content: center;`) for floor/stage chip (`max-width: min(34vw, 240px)`), timer, Settings, and Pause, with `@media (max-width: 900px) { .top-bar { padding-top: calc(var(--j-safe-top, 0px) + 64px); } }` so narrow embeds and split-screen tablets clear `JuiceUI.wire`'s fixed top HUD.
      2. Playable stage row (`.stage-row`, `flex: 1; min-height: 0`) framing the canvas with optional desktop side rails (`>= 920px`).
      3. Static bottom touch control deck (`.touch-bar`, `flex-shrink: 0`, hidden on `@media (pointer: fine) and (min-width: 920px)`).
    - Keep all interactive touch buttons and thumbstick knobs `>= 44×44px` (`52×52px` recommended), wrap `setPointerCapture(e.pointerId)` in `try/catch`, declare `viewport-fit=cover`, `@layer theme, base, components, utilities, juicekit;`, and `@media (prefers-reduced-motion: reduce)`.

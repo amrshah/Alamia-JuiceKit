@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070d1f" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070d1f'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36'%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E"
+    />
+    <title>Vault Breaker (KAPLAY) — JuiceKit Showcase</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-BmYbdPow.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DQ-feyE0.css">
+  </head>
+  <body>
+    <main id="game-shell" class="vb-shell">
+      <header class="vb-top-bar" aria-label="Game status and actions">
+        <div id="vb-stage-chip" class="vb-stage-chip">Stage 1 / 8 · Brass Foyer</div>
+        <div class="vb-hud-actions" aria-label="Game controls">
+          <button
+            id="btn-settings"
+            class="vb-icon-btn jui-interactive"
+            type="button"
+            aria-label="Settings"
+          >
+            ⚙
+          </button>
+          <button
+            id="btn-pause"
+            class="vb-icon-btn jui-interactive"
+            type="button"
+            aria-label="Pause"
+          >
+            ⏸
+          </button>
+        </div>
+      </header>
+
+      <div class="vb-stage-row">
+        <aside class="vb-side-panel vb-side-left" aria-label="Controls and Mod Deck">
+          <h2>Controls</h2>
+          <ul>
+            <li><kbd>Mouse / Drag</kbd> Aim &amp; Fire</li>
+            <li><kbd>A / D</kbd> or <kbd>◀ ▶</kbd> Sweep aim</li>
+            <li><kbd>Space / J / Z</kbd> Launch orb</li>
+            <li><kbd>E / Shift</kbd> Cycle Mod Card</li>
+            <li><strong>Catch Bucket</strong>: Land orb in moving tray for +1 Orb &amp; +1 Gilded Card</li>
+          </ul>
+          <h2 class="vb-side-subhead">Active Mod Deck</h2>
+          <div id="vb-mod-deck-desktop" class="vb-mod-list" aria-label="Modifier cards"></div>
+        </aside>
+
+        <div class="vb-stage-frame">
+          <canvas
+            id="game-canvas"
+            tabindex="0"
+            aria-label="Vault Breaker KAPLAY roguelike pinball deckbuilder canvas"
+          ></canvas>
+          <div id="touch-gesture-layer" class="vb-gesture-layer" hidden></div>
+        </div>
+
+        <aside class="vb-side-panel vb-side-right" aria-label="Vault briefing and relics">
+          <h2>Vault Objective</h2>
+          <div id="vb-target-meter" class="vb-target-meter">
+            <div class="vb-target-numbers">
+              <span id="vb-gold-cleared">0</span>
+              <span>/</span>
+              <span id="vb-gold-total">7</span>
+              <span class="vb-target-unit">Gold Pegs</span>
+            </div>
+            <div class="vb-target-track">
+              <div id="vb-target-fill" class="vb-target-fill"></div>
+            </div>
+            <div class="vb-score-sub">
+              <span>Stage Score: <strong id="vb-stage-score">0</strong></span>
+              <span>3★: <strong id="vb-stage-goal">7,200</strong></span>
+            </div>
+          </div>
+          <p id="vb-stage-note" class="vb-stage-note">
+            Clear all Gold Vault Pegs to open Fever Jackpot Chutes!
+          </p>
+          <h2 class="vb-side-subhead">Run Relics</h2>
+          <div id="vb-relic-list" class="vb-relic-list">
+            <span class="vb-relic-empty">Clear Stage 1 to draft your first Relic.</span>
+          </div>
+          <p class="vb-stage-badge">Mode: <code>letterbox</code> (2:3)</p>
+        </aside>
+      </div>
+
+      <div id="vb-touch-bar" class="vb-touch-bar" aria-label="Touch action buttons">
+        <div class="vb-touch-dpad">
+          <button
+            id="btn-left"
+            class="vb-pad-btn jui-interactive"
+            type="button"
+            aria-label="Aim left"
+          >
+            ◀
+          </button>
+          <button
+            id="btn-right"
+            class="vb-pad-btn jui-interactive"
+            type="button"
+            aria-label="Aim right"
+          >
+            ▶
+          </button>
+        </div>
+        <div class="vb-touch-actions">
+          <button
+            id="btn-mod"
+            class="vb-pad-btn vb-pad-mod jui-interactive"
+            type="button"
+            aria-label="Cycle Mod Card"
+          >
+            ⚡
+          </button>
+          <button
+            id="btn-fire"
+            class="vb-pad-btn vb-pad-fire jui-interactive"
+            type="button"
+            aria-label="Launch orb"
+          >
+            ●
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="vb-relic-modal"
+        class="vb-relic-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vb-relic-title"
+        hidden
+      >
+        <div class="vb-relic-sheet">
+          <p class="vb-relic-kicker">Vault Synergies</p>
+          <h2 id="vb-relic-title">Draft 1 Run Relic</h2>
+          <p class="vb-relic-sub">Relics stack and persist across all remaining stages.</p>
+          <div id="vb-relic-choices" class="vb-relic-choices"></div>
+        </div>
+      </div>
+
+      <div id="juice-overlay" aria-live="polite"></div>
+      <div id="vb-xray-layer" class="vb-xray-layer" hidden></div>
+    </main>
+  </body>
+</html>
