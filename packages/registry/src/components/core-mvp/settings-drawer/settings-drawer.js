@@ -3,8 +3,9 @@ export class SettingsDrawer {
     this.audio = opts.audio;
     this.music = opts.music;
     this.musicVolume = opts.musicVolume ?? 1;
-    this.sfxVolume = opts.sfxVolume ?? 0.35;
+    this.sfxVolume = opts.sfxVolume ?? 0.85;
     this.reducedMotion = Boolean(opts.reducedMotion);
+    this.showTouchControls = opts.showTouchControls;
     this.controlMode = opts.controlMode;
     this.controlModes = opts.controlModes || [
       { id: 'gestures', label: 'Gestures (Split)' },
@@ -29,10 +30,15 @@ export class SettingsDrawer {
             )
             .join('')}</select></label>`
         : '';
+    const touchRow =
+      this.showTouchControls !== undefined
+        ? `<label class="jui-set-row"><span>On-Screen Controls</span><input type="checkbox" ${this.showTouchControls ? 'checked' : ''} class="jui-touch-ctrl" /></label>`
+        : '';
     this.el.innerHTML = `
       <label class="jui-set-row"><span>Music Volume</span><input type="range" min="0" max="100" value="${mVal}" class="jui-music-rng" /></label>
       <label class="jui-set-row"><span>SFX Volume</span><input type="range" min="0" max="100" value="${sVal}" class="jui-sfx-rng" /></label>
       ${ctrlRow}
+      ${touchRow}
       <label class="jui-set-row"><span>Haptics</span><input type="checkbox" checked class="jui-hap" /></label>
       <label class="jui-set-row"><span>Reduced Motion</span><input type="checkbox" ${this.reducedMotion ? 'checked' : ''} class="jui-rm" /></label>`;
     this.el.querySelector('.jui-music-rng')?.addEventListener('input', (e) => {
@@ -53,6 +59,11 @@ export class SettingsDrawer {
       this.controlMode = e.target.value;
       this.audio?.play?.('click');
       this.onChange?.({ controlMode: this.controlMode });
+    });
+    this.el.querySelector('.jui-touch-ctrl')?.addEventListener('change', (e) => {
+      this.showTouchControls = Boolean(e.target.checked);
+      this.audio?.play?.('click');
+      this.onChange?.({ showTouchControls: this.showTouchControls });
     });
     this.el.querySelector('.jui-rm')?.addEventListener('change', (e) => {
       this.reducedMotion = Boolean(e.target.checked);

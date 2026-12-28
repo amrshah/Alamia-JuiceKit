@@ -7,6 +7,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/dist-lib/**',
       'dist-oss/**',
+      'dist-android/**',
       '**/.next/**',
       'apps/docs/out/**',
       'apps/docs/public/kit/**',

@@ -22,17 +22,26 @@ export const GEC_PROFILES = [
   'minimal-ad',
 ] as const;
 
+export const INPUT_PROFILES = ['direct-touch', 'dpad-action', 'hybrid'] as const;
+export const EXPERIENCE_MODES = ['arcade', 'arcade-meta', 'custom'] as const;
+
 export type GecStage = (typeof GEC_STAGES)[number];
 export type GecProfile = (typeof GEC_PROFILES)[number];
+export type InputProfile = (typeof INPUT_PROFILES)[number];
+export type ExperienceMode = (typeof EXPERIENCE_MODES)[number];
 
 export const GecStageSchema = z.enum(GEC_STAGES);
 export const GecProfileSchema = z.enum(GEC_PROFILES);
+export const InputProfileSchema = z.enum(INPUT_PROFILES);
+export const ExperienceModeSchema = z.enum(EXPERIENCE_MODES);
 
 export const ExperienceContractSchema = z.object({
   gecVersion: z.literal(GEC_VERSION).default(GEC_VERSION),
   gameId: z.string().min(1),
   title: z.string().min(1),
   profile: GecProfileSchema,
+  experienceMode: ExperienceModeSchema.default('arcade-meta'),
+  inputProfile: InputProfileSchema.default('direct-touch'),
   orientation: z.enum(['portrait', 'landscape', 'any']).default('any'),
   stages: z.object({
     splashMaxMs: z.number().int().min(0).max(4000).default(1200),
@@ -97,6 +106,8 @@ export interface CreateExperienceContractOptions {
   gameId: string;
   title: string;
   profile?: GecProfile;
+  experienceMode?: ExperienceMode;
+  inputProfile?: InputProfile;
   totalLevels?: number;
   orientation?: 'portrait' | 'landscape' | 'any';
 }
@@ -105,6 +116,9 @@ export function createExperienceContract(
   opts: CreateExperienceContractOptions
 ): ExperienceContract {
   const profile: GecProfile = opts.profile ?? 'arcade-meta';
+  const experienceMode: ExperienceMode =
+    opts.experienceMode ?? (profile === 'minimal-ad' ? 'arcade' : 'arcade-meta');
+  const inputProfile: InputProfile = opts.inputProfile ?? 'direct-touch';
   const totalLevels = opts.totalLevels ?? (profile === 'minimal-ad' ? 1 : 10);
   const orientation = opts.orientation ?? 'any';
   const storageKey = `jui_gec_${opts.gameId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
@@ -186,6 +200,8 @@ export function createExperienceContract(
     gameId: opts.gameId,
     title: opts.title,
     profile,
+    experienceMode,
+    inputProfile,
     orientation,
     stages: chosen.stages,
     audio: chosen.audio,

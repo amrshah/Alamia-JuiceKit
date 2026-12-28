@@ -3,8 +3,10 @@ import {
   BackStackManager,
   HapticsManager,
   I18nManager,
+  mountArcadeShell,
   mountShell,
   ObjectPool,
+  resolveTouchControlsVisible,
   StageController,
 } from '../src/index.js';
 
@@ -143,5 +145,130 @@ describe('@alamiasoft/juicekit-shell-core (Free MIT runtime primitives)', () => 
     expect(shell.closeTopModal()).toBe(true);
     expect(closeSpy).toHaveBeenCalledTimes(1);
     shell.destroy();
+  });
+
+  it('resolves touch controls visibility per inputProfile and explicit override', () => {
+    expect(resolveTouchControlsVisible('direct-touch')).toBe(false);
+    expect(resolveTouchControlsVisible('direct-touch', true)).toBe(true);
+    expect(resolveTouchControlsVisible('hybrid')).toBe(false);
+    expect(resolveTouchControlsVisible('hybrid', true)).toBe(true);
+    expect(resolveTouchControlsVisible('dpad-action')).toBe(true);
+    expect(resolveTouchControlsVisible('dpad-action', false)).toBe(false);
+  });
+
+  it('holds Splash screen on launch, transitions to Home, and unlocks audio on Play (Gap 1)', () => {
+    vi.useFakeTimers();
+    const makeEl = (tag: string) => {
+      const listeners = new Map<string, Array<() => void>>();
+      const attrs = new Map<string, string>();
+      const children: ReturnType<typeof makeEl>[] = [];
+      const el = {
+        tagName: tag.toUpperCase(),
+        className: '',
+        textContent: '',
+        id: '',
+        type: '',
+        hidden: false,
+        disabled: false,
+        style: {} as Record<string, string>,
+        children,
+        get childNodes() {
+          return children;
+        },
+        set innerHTML(_v: string) {
+          children.length = 0;
+        },
+        setAttribute: (k: string, v: string) => attrs.set(k, v),
+        getAttribute: (k: string) => attrs.get(k) ?? null,
+        appendChild: (c: ReturnType<typeof makeEl>) => {
+          children.push(c);
+          return c;
+        },
+        addEventListener: (ev: string, fn: () => void) => {
+          if (!listeners.has(ev)) listeners.set(ev, []);
+          listeners.get(ev)!.push(fn);
+        },
+        removeEventListener: (ev: string, fn: () => void) => {
+          const arr = listeners.get(ev);
+          if (arr) {
+            const idx = arr.indexOf(fn);
+            if (idx >= 0) arr.splice(idx, 1);
+          }
+        },
+        click: () => {
+          for (const fn of [...(listeners.get('click') ?? [])]) fn();
+        },
+        remove: vi.fn(),
+        findByAttr(name: string, value: string): ReturnType<typeof makeEl> | null {
+          if (attrs.get(name) === value) return el;
+          for (const c of children) {
+            const hit = c.findByAttr(name, value);
+            if (hit) return hit;
+          }
+          return null;
+        },
+      };
+      return el;
+    };
+
+    const head = makeEl('head');
+    const body = makeEl('body');
+    const touchBar = makeEl('div');
+    vi.stubGlobal('document', {
+      head,
+      body,
+      createElement: (tag: string) => makeEl(tag),
+      getElementById: () => null,
+    });
+    vi.stubGlobal('requestAnimationFrame', (cb: () => void) => {
+      cb();
+      return 1;
+    });
+
+    try {
+      const audio = { resume: vi.fn(), play: vi.fn() };
+      const onPlay = vi.fn();
+      const onSettings = vi.fn();
+      const shell = mountArcadeShell({
+        title: 'Test Arcade',
+        minSplashMs: 1000,
+        inputProfile: 'direct-touch',
+        touchBarElement: touchBar as unknown as HTMLElement,
+        audio,
+        onPlay,
+        onSettings,
+      });
+
+      expect(shell.getScreen()).toBe('launch');
+      expect(onPlay).not.toHaveBeenCalled();
+      expect(touchBar.hidden).toBe(true);
+      expect(shell.isTouchControlsVisible()).toBe(false);
+
+      // Must NOT jump straight to playing after 500ms
+      vi.advanceTimersByTime(500);
+      expect(shell.getScreen()).toBe('launch');
+
+      // After hold expires -> lands on Home, still waiting for user Play
+      vi.advanceTimersByTime(600);
+      expect(shell.getScreen()).toBe('home');
+      expect(onPlay).not.toHaveBeenCalled();
+
+      const layer = body.children[0]!;
+      expect(layer.getAttribute('data-gec-screen')).toBe('home');
+      layer.findByAttr('data-gec-action', 'settings')?.click();
+      expect(onSettings).toHaveBeenCalledTimes(1);
+
+      layer.findByAttr('data-gec-action', 'play')?.click();
+      expect(audio.resume).toHaveBeenCalled();
+      expect(onPlay).toHaveBeenCalledWith(1);
+      expect(shell.getScreen()).toBe('playing');
+
+      shell.setTouchControls(true);
+      expect(touchBar.hidden).toBe(false);
+      shell.destroy();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });

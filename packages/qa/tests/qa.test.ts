@@ -7,7 +7,9 @@ import { createExperienceContract, type WebMcpBridge } from '@alamiasoft/juiceki
 import {
   BotPlaytestRunner,
   auditGame,
+  auditRuntimeExperience,
   certifyGamePackage,
+  detectRectOverlaps,
   runExperienceJourney,
 } from '../src/index.js';
 import { verifyGame } from '../src/verify.js';
@@ -139,7 +141,7 @@ describe('auditGame', () => {
     expect(good.score).toBe(100);
     expect(good.craftScore).toBe(100);
     expect(good.grade).toBe('S');
-    expect(Object.keys(good.checks)).toHaveLength(26);
+    expect(Object.keys(good.checks)).toHaveLength(27);
   });
 
   it('requires SDK script/import across CDN, local path, ESM, or bundler and ignores decorative .slot heights', () => {
@@ -427,5 +429,82 @@ describe('verifyGame (closed-loop QA)', () => {
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  it('detects HUD bounding-box overlaps reproduced from Android screenshot and passes docked 2-row layout (Gap 2)', () => {
+    // Reproduces the exact Android screenshot collision where fixed SCORE & Orbs cards overlapped Stage chip and Settings/Pause buttons
+    const colliding = detectRectOverlaps([
+      { id: 'score-hud', x: 12, y: 10, width: 175, height: 76 },
+      { id: 'vitals-hud', x: 198, y: 10, width: 180, height: 76 },
+      { id: 'stage-chip', x: 64, y: 68, width: 140, height: 34 },
+      { id: 'btn-settings', x: 214, y: 68, width: 44, height: 44 },
+      { id: 'btn-pause', x: 266, y: 68, width: 44, height: 44 },
+    ]);
+    expect(colliding.length).toBeGreaterThanOrEqual(3);
+    expect(colliding.some((o) => o.a === 'score-hud' && o.b === 'stage-chip')).toBe(true);
+    expect(colliding.some((o) => o.a === 'vitals-hud' && o.b === 'btn-settings')).toBe(true);
+    expect(colliding.some((o) => o.a === 'vitals-hud' && o.b === 'btn-pause')).toBe(true);
+
+    const badRuntime = auditRuntimeExperience({
+      viewport: { width: 390, height: 844 },
+      hudBoxes: [
+        { id: 'score-hud', x: 12, y: 10, width: 175, height: 76 },
+        { id: 'stage-chip', x: 64, y: 68, width: 140, height: 34 },
+      ],
+      screensVisited: ['playing'],
+      mobileTelemetryVisible: false,
+      touchBarVisible: true,
+      inputProfile: 'direct-touch',
+    });
+    expect(badRuntime.passed).toBe(false);
+    expect(badRuntime.issues.map((i) => i.id)).toEqual(
+      expect.arrayContaining([
+        'hud-overlap',
+        'missing-gec-screen',
+        'missing-mobile-telemetry',
+        'unexpected-touch-bar-visibility',
+      ])
+    );
+
+    // Docked 2-row flex header: zero overlaps, all GEC screens visited, mobile telemetry visible, touch bar hidden by default
+    const okRuntime = auditRuntimeExperience({
+      viewport: { width: 390, height: 844 },
+      hudBoxes: [
+        { id: 'score-hud', x: 10, y: 6, width: 178, height: 58 },
+        { id: 'vitals-hud', x: 196, y: 6, width: 184, height: 58 },
+        { id: 'stage-chip', x: 10, y: 70, width: 210, height: 38 },
+        { id: 'btn-settings', x: 284, y: 70, width: 44, height: 44 },
+        { id: 'btn-pause', x: 336, y: 70, width: 44, height: 44 },
+      ],
+      screensVisited: ['launch', 'home', 'playing'],
+      mobileTelemetryVisible: true,
+      touchBarVisible: false,
+      inputProfile: 'direct-touch',
+    });
+    expect(okRuntime.passed).toBe(true);
+    expect(okRuntime.overlaps).toHaveLength(0);
+    expect(okRuntime.issues).toHaveLength(0);
+  });
+
+  it('warns when arcade-meta declares GEC contract without mounting an executable shell (Gap 5)', () => {
+    const headlessOnly = `<!DOCTYPE html><html><head>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+      <script src="juicekit.min.js"></script><script src="juicekit-ui.min.js"></script>
+    </head><body><div id="juice-overlay"></div><script>
+      Juice.init({ enableWebMcp: true });
+      const c = JuiceUI.createExperienceContract({ gameId: 'x', title: 'X', profile: 'arcade-meta' });
+      JuiceUI.createExperience(c);
+    </script></body></html>`;
+    const r1 = auditGame(headlessOnly);
+    expect(r1.checks.gecExecutableShell).toBe(false);
+    expect(r1.issues.some((i) => i.id === 'gec-executable-shell')).toBe(true);
+
+    const executable = headlessOnly.replace(
+      'JuiceUI.createExperience(c);',
+      'JuiceUI.createExperience(c); mountProExperienceShell({ contract: c });'
+    );
+    const r2 = auditGame(executable);
+    expect(r2.checks.gecExecutableShell).toBe(true);
+    expect(r2.issues.some((i) => i.id === 'gec-executable-shell')).toBe(false);
   });
 });

@@ -47,6 +47,9 @@ describe('GEC v1.0 ExperienceFlow, ProgressStore & ProceduralMusicLoop', () => {
     // Initial state
     expect(flow.getSnapshot().stage).toBe('launch');
     expect(store.getHomeCtaLabel()).toBe('Play');
+    expect(store.getState().settings.sfxVolume).toBeGreaterThanOrEqual(0.8);
+    expect(contract.experienceMode).toBe('arcade-meta');
+    expect(contract.inputProfile).toBe('direct-touch');
     expect(store.hasSeenTutorial('swipe')).toBe(false);
     store.markTutorialSeen('swipe');
     expect(store.hasSeenTutorial('swipe')).toBe(true);

@@ -55,6 +55,11 @@ export function auditGame(source: string): AuditReport {
   const hasGecContract = /experience-contract|createExperience|ExperienceFlow|gecVersion/i.test(
     source
   );
+  const declaresArcadeMeta = hasGecContract && /profile\s*:\s*['"]arcade-meta['"]/.test(source);
+  const mountsExecutableShell = /mountProExperienceShell|mountArcadeShell|data-gec-screen/.test(
+    source
+  );
+  const gecExecutableShell = !declaresArcadeMeta || mountsExecutableShell;
   const hasGoogleFonts = /fonts\.googleapis\.com/i.test(source);
 
   // Flag explicit small interactive button/control heights (20px..43px); ignore thin progress bars (<=18px), decorative elements, and checkbox/radio boxes
@@ -331,6 +336,14 @@ export function auditGame(source: string): AuditReport {
         'Independent Music and SFX volume controls not detected; use SettingsDrawer({ audio, music }).',
     });
   }
+  if (!gecExecutableShell) {
+    issues.push({
+      id: 'gec-executable-shell',
+      severity: 'info',
+      message:
+        'Declares GEC profile "arcade-meta" without mounting an executable shell (mountProExperienceShell / mountArcadeShell / data-gec-screen). Headless state machines alone do not render Home, Daily Reward, or Level Select.',
+    });
+  }
 
   const checks: Record<string, boolean> = {
     viewportFit: hasViewportFit,
@@ -344,6 +357,7 @@ export function auditGame(source: string): AuditReport {
     sdkScriptsLoaded,
     webMcp: hasWebMcp,
     gecContract: hasGecContract,
+    gecExecutableShell,
     modalScrollSafe,
     explicitSurfaceInk,
     buttonWrapSafe,

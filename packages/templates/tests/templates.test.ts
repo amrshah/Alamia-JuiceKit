@@ -87,7 +87,7 @@ describe('Engine Templates & Refactored Showcase Games', () => {
     expect(audit.grade).toBe('S');
   });
 
-  it('demos/vault-breaker/index.html (+ built bundle) passes 26-check auditGame() at Grade S and includes feed hooks', () => {
+  it('demos/vault-breaker/index.html (+ built bundle) passes 26-check auditGame() at Grade S, docked HUD, telemetry, optional touch controls & feed hooks', () => {
     const dir = join(root, 'demos/vault-breaker');
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     const jsMatch = /src="\.\/([^"]+\.js)"/.exec(html);
@@ -99,8 +99,21 @@ describe('Engine Templates & Refactored Showcase Games', () => {
     expect(audit.score).toBeGreaterThanOrEqual(95);
     expect(audit.craftScore).toBeGreaterThanOrEqual(95);
     expect(audit.grade).toBe('S');
+    expect(audit.checks.gecExecutableShell).toBe(true);
     expect(jsSrc).toContain('feed:disengage');
     expect(jsSrc).toContain('feed:engage');
+    // Gap 1: Executable shell (Free + Pro)
+    expect(jsSrc).toContain('data-gec-screen');
+    expect(jsSrc).toContain('daily-reward');
+    expect(jsSrc).toContain('level-select');
+    // Gap 2: Docked HUD (no brittle fixed padding-top: 64px hack)
+    expect(html).toContain('id="vb-hud-slot"');
+    expect(jsSrc).toContain('docked:');
+    expect(cssSrc).not.toMatch(/padding-top:\s*calc\(var\(--j-safe-top,\s*0px\)\s*\+\s*64px\)/);
+    // Gap 3: Mobile telemetry strip + hidden-by-default touch bar for direct-touch + tightened TOP_BOUND
+    expect(html).toContain('id="vb-mobile-telemetry"');
+    expect(html).toMatch(/id="vb-touch-bar"[^>]*\bhidden\b/);
+    expect(jsSrc).toContain('showTouchControls');
   });
 
   it('demos/arcade-pack/index.html (+ built bundle & game chunks) passes 26-check auditGame() at Grade S and includes all 13 lazy game chunks', () => {

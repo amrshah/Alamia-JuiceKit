@@ -9,6 +9,7 @@ function createMockContext(initialState = 'running') {
   const start = vi.fn();
   const stop = vi.fn();
   const setFreq = vi.fn();
+  const setGain = vi.fn();
   const oscTypes: string[] = [];
   const filterTypes: string[] = [];
   const ctx: AudioContextLike & { _state: string } = {
@@ -34,7 +35,7 @@ function createMockContext(initialState = 'running') {
     },
     createGain: () => {
       const g = {
-        gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+        gain: { setValueAtTime: setGain, exponentialRampToValueAtTime: vi.fn() },
         connect: () => g,
       };
       return g;
@@ -56,7 +57,7 @@ function createMockContext(initialState = 'running') {
         connect: vi.fn(),
       }) as unknown as AnalyserNode,
   };
-  return { ctx, resume, start, stop, setFreq, oscTypes, filterTypes };
+  return { ctx, resume, start, stop, setFreq, setGain, oscTypes, filterTypes };
 }
 
 describe('AudioEngine', () => {
@@ -187,5 +188,15 @@ describe('AudioEngine', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('produces strong audible default SFX gain (>= 0.25) without clipping (> 0.85)', () => {
+    const mock = createMockContext('running');
+    const audio = new AudioEngine({ createContext: () => mock.ctx });
+    audio.play('click');
+    const peak = mock.setGain.mock.calls[0]?.[0] as number;
+    expect(peak).toBeGreaterThanOrEqual(0.25);
+    expect(peak).toBeLessThanOrEqual(0.85);
+    audio.destroy();
   });
 });

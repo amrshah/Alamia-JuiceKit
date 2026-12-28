@@ -1,9 +1,11 @@
 import type {
   ExperienceContract,
+  ExperienceMode,
   ExperienceTestPlan,
   ExperienceTestStep,
   GecProfile,
   GecStage,
+  InputProfile,
   WebMcpBridge,
 } from '@alamiasoft/juicekit-schema';
 import type { AudioEngine } from '../audio/audio-engine.js';
@@ -32,14 +34,22 @@ export const GEC_PROFILES = [
   'minimal-ad',
 ] as const;
 
+export const INPUT_PROFILES = ['direct-touch', 'dpad-action', 'hybrid'] as const;
+export const EXPERIENCE_MODES = ['arcade', 'arcade-meta', 'custom'] as const;
+
 export function createExperienceContract(opts: {
   gameId: string;
   title: string;
   profile?: GecProfile;
+  experienceMode?: ExperienceMode;
+  inputProfile?: InputProfile;
   totalLevels?: number;
   orientation?: 'portrait' | 'landscape' | 'any';
 }): ExperienceContract {
   const profile: GecProfile = opts.profile ?? 'arcade-meta';
+  const experienceMode: ExperienceMode =
+    opts.experienceMode ?? (profile === 'minimal-ad' ? 'arcade' : 'arcade-meta');
+  const inputProfile: InputProfile = opts.inputProfile ?? 'direct-touch';
   const totalLevels = opts.totalLevels ?? (profile === 'minimal-ad' ? 1 : 10);
   const orientation = opts.orientation ?? 'any';
   const storageKey = `jui_gec_${opts.gameId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
@@ -121,6 +131,8 @@ export function createExperienceContract(opts: {
     gameId: opts.gameId,
     title: opts.title,
     profile,
+    experienceMode,
+    inputProfile,
     orientation,
     stages: chosen.stages,
     audio: chosen.audio,
@@ -267,7 +279,7 @@ function defaultProgress(): PlayerProgressState {
       musicMuted: false,
       reducedMotion: false,
       musicVolume: 1,
-      sfxVolume: 0.35,
+      sfxVolume: 0.85,
     },
   };
 }
@@ -439,25 +451,25 @@ const MUSIC_PRESETS: Record<
   cozy: {
     bpm: 104,
     wave: 'triangle',
-    gain: 0.055,
+    gain: 0.18,
     notes: [262, 330, 392, 440, 392, 330, 294, 349, 440, 392, 330, 262],
   },
   arcade: {
     bpm: 132,
     wave: 'square',
-    gain: 0.032,
+    gain: 0.14,
     notes: [330, 392, 523, 392, 440, 523, 659, 523, 392, 440, 587, 494],
   },
   adventure: {
     bpm: 118,
     wave: 'triangle',
-    gain: 0.055,
+    gain: 0.18,
     notes: [220, 262, 330, 294, 262, 330, 392, 349, 330, 294, 262, 247],
   },
   zen: {
     bpm: 84,
     wave: 'sine',
-    gain: 0.055,
+    gain: 0.18,
     notes: [262, 294, 330, 392, 440, 523, 440, 392, 330, 294, 330, 262],
   },
 };
@@ -479,7 +491,27 @@ export class ProceduralMusicLoop {
   private timer: ReturnType<typeof setInterval> | null = null;
   private step = 0;
   private ctx: AudioContext | null = null;
+  private limiter: DynamicsCompressorNode | null = null;
   private visBound = false;
+
+  private ensureLimiter(): AudioNode | null {
+    if (!this.ctx) return null;
+    if (!this.limiter && typeof this.ctx.createDynamicsCompressor === 'function') {
+      try {
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-12, this.ctx.currentTime);
+        comp.knee.setValueAtTime(18, this.ctx.currentTime);
+        comp.ratio.setValueAtTime(4, this.ctx.currentTime);
+        comp.attack.setValueAtTime(0.005, this.ctx.currentTime);
+        comp.release.setValueAtTime(0.12, this.ctx.currentTime);
+        comp.connect(this.ctx.destination);
+        this.limiter = comp;
+      } catch {
+        this.limiter = null;
+      }
+    }
+    return this.limiter ?? this.ctx.destination;
+  }
 
   private readonly onVis = (): void => {
     if (typeof document === 'undefined') return;
@@ -589,7 +621,7 @@ export class ProceduralMusicLoop {
         gain.gain.setValueAtTime(this.baseGain * this.volume, now);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.ensureLimiter() ?? this.ctx.destination);
         osc.start();
         osc.stop(now + 0.3);
       } catch {

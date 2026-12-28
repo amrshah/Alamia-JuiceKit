@@ -55,9 +55,9 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const DEFAULT_AUDIO: AudioConfig = {
   pack: 'arcade',
   pitchOffset: 0,
-  masterVolume: 0.8,
-  sfxVolume: 0.9,
-  musicVolume: 0.5,
+  masterVolume: 1,
+  sfxVolume: 1,
+  musicVolume: 0.85,
   muted: false,
 };
 
@@ -256,7 +256,7 @@ export class AudioEngine {
     f1: number,
     f2: number,
     dur: number,
-    gain = 0.2,
+    gain = 0.35,
     delay = 0,
     forceWave?: OscillatorType
   ): void {
@@ -283,8 +283,7 @@ export class AudioEngine {
       osc.connect(g);
     }
 
-    const packScale = this.config.pack === 'arcade' ? 0.65 : 1;
-    g.gain.setValueAtTime(vol * packScale, now);
+    g.gain.setValueAtTime(clamp(vol, 0, 0.85), now);
     g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
     g.connect((this.analyser as unknown as AudioNodeLike) ?? c.destination);
     osc.start(now);
@@ -300,13 +299,13 @@ export class AudioEngine {
     const step = opts?.step ?? 1;
     const idx = opts?.index ?? 0;
     const v = opts?.volume ?? 1;
-    const t = (f1: number, f2: number, dur: number, g = 0.2, d = 0, w?: OscillatorType): void =>
+    const t = (f1: number, f2: number, dur: number, g = 0.35, d = 0, w?: OscillatorType): void =>
       this.tone(f1, f2, dur, g * v, d, w);
     const seq = (arr: number[], f2Mul: number, dur: number, g: number, gap: number): void =>
       arr.forEach((f, i) => t(f, f * f2Mul, dur, g, i * gap));
     switch (hook) {
       case 'click':
-        t(520, 180, 0.055, 0.22);
+        t(520, 180, 0.055);
         break;
       case 'hover':
         t(860, 1120, 0.03, 0.05, 0, 'sine');
@@ -335,12 +334,7 @@ export class AudioEngine {
         t(1040, 1320, 0.1, 0.14, 0.02, 'triangle');
         break;
       case 'combo': {
-        const f =
-          440 *
-          Math.pow(
-            2,
-            (60 + (PENTA[Math.min(PENTA.length - 1, Math.max(0, step - 1))] ?? 0) - 69) / 12
-          );
+        const f = 440 * Math.pow(2, ((PENTA[clamp(step - 1, 0, 10)] ?? 0) - 9) / 12);
         t(f, f * 1.02, 0.2, 0.2);
         t(f * 2, f * 2, 0.12, 0.1, 0, 'sine');
         break;

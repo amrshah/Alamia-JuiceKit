@@ -14,32 +14,37 @@
     <link rel="stylesheet" href="../../juicekit-ui.css" />
     <script src="../../juicekit.min.js"></script>
     <script src="../../juicekit-ui.min.js"></script>
-    <script type="module" crossorigin src="./assets/index-BmYbdPow.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DQ-feyE0.css">
+    <script type="module" crossorigin src="./assets/index-BaJCkDRI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CIcrvJ8q.css">
   </head>
   <body>
     <main id="game-shell" class="vb-shell">
       <header class="vb-top-bar" aria-label="Game status and actions">
-        <div id="vb-stage-chip" class="vb-stage-chip">Stage 1 / 8 · Brass Foyer</div>
-        <div class="vb-hud-actions" aria-label="Game controls">
-          <button
-            id="btn-settings"
-            class="vb-icon-btn jui-interactive"
-            type="button"
-            aria-label="Settings"
-          >
-            ⚙
-          </button>
-          <button
-            id="btn-pause"
-            class="vb-icon-btn jui-interactive"
-            type="button"
-            aria-label="Pause"
-          >
-            ⏸
-          </button>
+        <div id="vb-hud-slot" class="vb-hud-slot" aria-label="Score and orbs"></div>
+        <div class="vb-meta-row">
+          <div id="vb-stage-chip" class="vb-stage-chip">Stage 1 / 8 · Brass Foyer</div>
+          <div class="vb-hud-actions" aria-label="Game controls">
+            <button
+              id="btn-settings"
+              class="vb-icon-btn jui-interactive"
+              type="button"
+              aria-label="Settings"
+            >
+              ⚙
+            </button>
+            <button
+              id="btn-pause"
+              class="vb-icon-btn jui-interactive"
+              type="button"
+              aria-label="Pause"
+            >
+              ⏸
+            </button>
+          </div>
         </div>
       </header>
+
+      <div id="vb-mobile-telemetry" class="vb-mobile-telemetry" aria-label="Vault objective and active mod"></div>
 
       <div class="vb-stage-row">
         <aside class="vb-side-panel vb-side-left" aria-label="Controls and Mod Deck">
@@ -92,7 +97,7 @@
         </aside>
       </div>
 
-      <div id="vb-touch-bar" class="vb-touch-bar" aria-label="Touch action buttons">
+      <div id="vb-touch-bar" class="vb-touch-bar" aria-label="Touch action buttons" hidden>
         <div class="vb-touch-dpad">
           <button
             id="btn-left"
