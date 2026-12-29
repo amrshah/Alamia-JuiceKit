@@ -14,7 +14,10 @@
     "format:check": "prettier --check \"packages/**/*.ts\" \"brand.config.ts\"",
     "size": "pnpm --filter @alamiasoft/juicekit run size",
     "registry:build": "pnpm --filter @alamiasoft/juicekit-registry run build",
-    "oss:guard": "node scripts/verify-oss-purity.mjs"
+    "oss:guard": "node scripts/verify-oss-purity.mjs",
+    "release:verify": "node scripts/verify-npm-pack.mjs",
+    "publish:npm": "node scripts/publish-oss-npm.mjs",
+    "publish:npm:dry": "node scripts/publish-oss-npm.mjs --dry-run"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
