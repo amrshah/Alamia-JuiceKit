@@ -1,0 +1,38 @@
+{
+  "id": "difficulty-curve",
+  "name": "Difficulty Scaling Curve",
+  "kind": "system",
+  "category": "gameplay",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Configurable linear, logarithmic, and stepped difficulty curves returning clamped speed, spawn, HP, and score multipliers.",
+  "engines": ["vanilla", "kaplay", "phaser", "pixi", "three"],
+  "registryDependencies": ["theme-tokens"],
+  "templateDependencies": [],
+  "npmDependencies": {},
+  "configParams": [
+    {
+      "key": "mode",
+      "type": "enum",
+      "default": "logarithmic",
+      "options": ["linear", "logarithmic", "stepped"],
+      "description": "Growth curve shape."
+    },
+    {
+      "key": "maxSpeedMultiplier",
+      "type": "number",
+      "default": 2.4,
+      "min": 1,
+      "max": 5,
+      "description": "Upper clamp for movement/scroll speed multiplier."
+    }
+  ],
+  "aiInstructions": "Import createDifficultyCurve from './systems/difficulty-curve.js'. Call sample(elapsedSecondsOrStage) to drive obstacle speed, spawn interval, and score multipliers from config.json.",
+  "files": [
+    {
+      "path": "src/systems/difficulty-curve.ts",
+      "type": "script",
+      "source": "difficulty-curve.ts"
+    }
+  ]
+}

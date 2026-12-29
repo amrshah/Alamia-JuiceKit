@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Docking Bay", "targetScore": 200, "starThresholds": [100, 200, 350] },
+  { "id": 2, "name": "Relay Ring", "targetScore": 350, "starThresholds": [150, 350, 550] },
+  { "id": 3, "name": "Star Gate", "targetScore": 500, "starThresholds": [250, 500, 800] }
+]

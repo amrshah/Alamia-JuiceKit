@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "name": "Emerald Coast",
+    "targetScore": 280,
+    "starThresholds": [140, 280, 460],
+    "boss": true
+  },
+  {
+    "id": 2,
+    "name": "Neon Foundry",
+    "targetScore": 560,
+    "starThresholds": [280, 560, 880],
+    "boss": true
+  },
+  {
+    "id": 3,
+    "name": "Sky Citadel",
+    "targetScore": 900,
+    "starThresholds": [450, 900, 1400],
+    "boss": true
+  }
+]

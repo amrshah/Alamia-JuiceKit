@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "gameId": "vanilla-canvas",
+  "title": "Vanilla Canvas 2D Starter",
+  "profile": "arcade-meta",
+  "orientation": "any",
+  "totalLevels": 3,
+  "stages": {
+    "splash": { "enabled": true, "durationMs": 800 },
+    "home": { "enabled": true, "showContinue": true },
+    "dailyReward": { "enabled": false },
+    "levelSelect": { "enabled": true },
+    "preGame": { "enabled": false },
+    "pause": { "enabled": true },
+    "result": { "enabled": true },
+    "postGame": { "enabled": true }
+  },
+  "persistence": {
+    "storageKey": "jk_vanilla-canvas_v1"
+  }
+}

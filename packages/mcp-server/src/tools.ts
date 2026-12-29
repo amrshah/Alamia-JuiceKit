@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { ThemeEngine } from '@alamiasoft/juicekit';
 import { createExperience, ProgressStore } from '@alamiasoft/juicekit/gec';
 import { auditGame, runExperienceJourney } from '@alamiasoft/juicekit-qa';
+import { planGameFromPrompt } from '@alamiasoft/juicekit-registry/blueprint';
 import {
   ComponentManifestSchema,
   createExperienceContract,
@@ -10,11 +11,15 @@ import {
   GEC_PROFILES,
   generateExperienceTestPlan,
   RegistryIndexSchema,
+  TemplateIndexSchema,
+  TemplateManifestSchema,
   THEME_PRESETS,
   type AudioPack,
   type ComponentManifest,
   type GecProfile,
   type RegistryIndex,
+  type TemplateIndex,
+  type TemplateManifest,
   type ThemePresetName,
 } from '@alamiasoft/juicekit-schema';
 
@@ -131,7 +136,69 @@ export const MCP_TOOL_DEFINITIONS = [
       },
     },
   },
+  {
+    name: 'list_templates',
+    description:
+      'List JuiceKit composable templates (starters, gameplay systems, and complete games) filtered by kind, category, engine, or tier.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: ['starter', 'system', 'game'] },
+        category: { type: 'string' },
+        engine: { type: 'string' },
+        tier: { type: 'string', enum: ['free', 'pro'] },
+      },
+    },
+  },
+  {
+    name: 'get_template',
+    description:
+      'Fetch a JuiceKit template manifest and source files (optionally bundling resolved templateDependencies).',
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string' },
+        include_dependencies: { type: 'boolean' },
+        apiKey: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'plan_game',
+    description:
+      'Turn a plain-language game pitch into a structured GameBlueprint (base template, systems, UI components, theme, stages), clarifying visual questions, live preview URL, and CLI scaffold command.',
+    inputSchema: {
+      type: 'object',
+      required: ['prompt'],
+      properties: {
+        prompt: { type: 'string' },
+        title: { type: 'string' },
+        game_id: { type: 'string' },
+        free_only: { type: 'boolean' },
+        answers: { type: 'object' },
+      },
+    },
+  },
 ] as const;
+
+const GENRE_TEMPLATE_MAP: Record<string, string> = {
+  runner: 'endless-runner',
+  'endless-runner': 'endless-runner',
+  catcher: 'catcher',
+  puzzle: 'puzzle-grid',
+  'match-3': 'puzzle-grid',
+  'puzzle-grid': 'puzzle-grid',
+  platformer: 'platformer',
+  shooter: 'arcade-shooter',
+  'space-arena': 'arcade-shooter',
+  'arcade-shooter': 'arcade-shooter',
+  idle: 'idle-clicker',
+  clicker: 'idle-clicker',
+  'idle-clicker': 'idle-clicker',
+  'tower-defense': 'tower-defense',
+  td: 'tower-defense',
+};
 
 function loadIndex(registryDir: string): RegistryIndex {
   const path = join(resolve(registryDir), 'index.json');
@@ -143,6 +210,22 @@ function loadManifest(registryDir: string, name: string, tier: 'free' | 'pro'): 
   const path = join(resolve(registryDir), tier, `${name}.json`);
   if (!existsSync(path)) throw new Error(`Component manifest not found at ${path}`);
   return ComponentManifestSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+}
+
+function loadTemplateIndex(registryDir: string): TemplateIndex {
+  const path = join(resolve(registryDir), 'templates', 'index.json');
+  if (!existsSync(path)) throw new Error(`Template index not found at ${path}`);
+  return TemplateIndexSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+}
+
+function loadTemplateManifest(
+  registryDir: string,
+  id: string,
+  tier: 'free' | 'pro'
+): TemplateManifest {
+  const path = join(resolve(registryDir), 'templates', tier, `${id}.json`);
+  if (!existsSync(path)) throw new Error(`Template manifest not found at ${path}`);
+  return TemplateManifestSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
 }
 
 export function executeMcpTool(
@@ -201,10 +284,12 @@ export function executeMcpTool(
       const stages = Number(args.stages ?? 3);
       const driver = String(args.driver ?? 'standalone');
       const theme = String(args.theme ?? 'cyber');
+      const recommendedTemplate = GENRE_TEMPLATE_MAP[genre.toLowerCase()] ?? 'kaplay-arcade';
       return {
         genre,
         stages,
         driver,
+        recommendedTemplate,
         html: `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -280,6 +365,72 @@ export function executeMcpTool(
       const auditReport =
         typeof args.html_or_source === 'string' ? auditGame(args.html_or_source) : undefined;
       return { valid: true, journeyReport, ...(auditReport ? { auditReport } : {}) };
+    }
+    case 'list_templates': {
+      const idx = loadTemplateIndex(opts.registryDir);
+      const kind = typeof args.kind === 'string' ? args.kind : undefined;
+      const category = typeof args.category === 'string' ? args.category : undefined;
+      const engine = typeof args.engine === 'string' ? args.engine : undefined;
+      const tier = args.tier === 'free' || args.tier === 'pro' ? args.tier : undefined;
+      return idx.templates.filter((t) => {
+        if (kind && t.kind !== kind) return false;
+        if (category && t.category !== category) return false;
+        if (engine && !t.engines.includes(engine as 'vanilla')) return false;
+        if (tier && t.tier !== tier) return false;
+        return true;
+      });
+    }
+    case 'get_template': {
+      const id = String(args.id ?? '');
+      const idx = loadTemplateIndex(opts.registryDir);
+      const byId = new Map(idx.templates.map((t) => [t.id, t]));
+      const entry = byId.get(id);
+      if (!entry) throw new Error(`Unknown template: "${id}"`);
+      const key =
+        (typeof args.apiKey === 'string' && args.apiKey) ||
+        opts.apiKey ||
+        process.env.JUICEKIT_API_KEY;
+      if (entry.tier === 'pro' && !key && !opts.allowLocalPro) {
+        throw new Error(`Unauthorized: "${id}" is a Pro template. Provide JUICEKIT_API_KEY.`);
+      }
+      const includeDeps = args.include_dependencies !== false;
+      const template = loadTemplateManifest(opts.registryDir, id, entry.tier);
+      const dependencies: TemplateManifest[] = [];
+      if (includeDeps) {
+        const seen = new Set<string>([id]);
+        const stack = [...entry.templateDependencies];
+        while (stack.length > 0) {
+          const depId = stack.shift()!;
+          if (seen.has(depId)) continue;
+          seen.add(depId);
+          const depEntry = byId.get(depId);
+          if (!depEntry) continue;
+          if (depEntry.tier === 'pro' && !key && !opts.allowLocalPro) {
+            throw new Error(
+              `Unauthorized: dependency "${depId}" is a Pro template. Provide JUICEKIT_API_KEY.`
+            );
+          }
+          dependencies.push(loadTemplateManifest(opts.registryDir, depId, depEntry.tier));
+          for (const sub of depEntry.templateDependencies) {
+            if (!seen.has(sub)) stack.push(sub);
+          }
+        }
+      }
+      return { template, dependencies };
+    }
+    case 'plan_game': {
+      const prompt = String(args.prompt ?? '').trim();
+      if (!prompt) throw new Error('plan_game requires a non-empty prompt.');
+      return planGameFromPrompt({
+        prompt,
+        title: typeof args.title === 'string' ? args.title : undefined,
+        gameId: typeof args.game_id === 'string' ? args.game_id : undefined,
+        freeOnly: Boolean(args.free_only),
+        answers:
+          args.answers && typeof args.answers === 'object'
+            ? (args.answers as Record<string, string | string[]>)
+            : undefined,
+      });
     }
     default:
       throw new Error(`Unknown tool: "${toolName}"`);

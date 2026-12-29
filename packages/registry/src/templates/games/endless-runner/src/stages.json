@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Neon Strip", "targetScore": 250, "starThresholds": [100, 250, 450] },
+  { "id": 2, "name": "Sky Bridge", "targetScore": 500, "starThresholds": [250, 500, 800] },
+  { "id": 3, "name": "Hyper Tube", "targetScore": 850, "starThresholds": [450, 850, 1300] }
+]

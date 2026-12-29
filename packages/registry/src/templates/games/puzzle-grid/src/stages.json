@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Berry Garden", "targetScore": 240, "starThresholds": [120, 240, 380], "data": { "moves": 14 } },
+  { "id": 2, "name": "Honey Hive", "targetScore": 360, "starThresholds": [180, 360, 520], "data": { "moves": 16 } },
+  { "id": 3, "name": "Crystal Cavern", "targetScore": 500, "starThresholds": [250, 500, 750], "data": { "moves": 18 } }
+]

@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Ember Foothills", "targetScore": 220, "starThresholds": [100, 220, 380] },
+  { "id": 2, "name": "Obsidian Shaft", "targetScore": 420, "starThresholds": [210, 420, 680] },
+  { "id": 3, "name": "Caldera Crown", "targetScore": 650, "starThresholds": [340, 650, 980], "boss": true }
+]

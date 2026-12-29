@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "gameId": "side-scroller-runner",
+  "title": "Side-Scroller Runner",
+  "profile": "arcade-meta",
+  "orientation": "landscape",
+  "totalLevels": 3,
+  "persistence": {
+    "storageKey": "jk_side-scroller-runner_v1"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "gameId": "puzzle-grid",
+  "title": "Match-3 Puzzle Grid",
+  "profile": "daily-puzzle",
+  "orientation": "portrait",
+  "totalLevels": 3,
+  "stages": {
+    "splash": { "enabled": true, "durationMs": 800 },
+    "home": { "enabled": true, "showContinue": true },
+    "dailyReward": { "enabled": true },
+    "levelSelect": { "enabled": true },
+    "preGame": { "enabled": false },
+    "pause": { "enabled": true },
+    "result": { "enabled": true },
+    "postGame": { "enabled": true }
+  },
+  "persistence": { "storageKey": "jk_puzzle-grid_v1" }
+}

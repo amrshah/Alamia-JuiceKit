@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Sunlit Canopy", "targetScore": 200, "starThresholds": [90, 200, 340] },
+  { "id": 2, "name": "Whispering Glade", "targetScore": 380, "starThresholds": [190, 380, 580] },
+  { "id": 3, "name": "Monarch Conservatory", "targetScore": 600, "starThresholds": [300, 600, 920], "boss": true }
+]

@@ -1,0 +1,69 @@
+{
+  "id": "puzzle-grid",
+  "name": "Match-3 Puzzle Grid (KAPLAY)",
+  "kind": "game",
+  "category": "puzzle",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Tap-to-swap match-3 grid puzzle with cascade clearing, move budgets, stage score targets, and JuiceKit celebrations.",
+  "engines": ["kaplay"],
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth",
+    "score-combo-hud",
+    "health-stamina-bar",
+    "pause-overlay",
+    "settings-drawer",
+    "victory-modal"
+  ],
+  "templateDependencies": ["stage-progression"],
+  "npmDependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-kaplay": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "kaplay": "^3001.0.19"
+  },
+  "configParams": [
+    {
+      "key": "theme",
+      "type": "enum",
+      "default": "clay",
+      "options": ["cyber", "clay", "scifi", "tabletop", "vapor", "nordic", "sunset", "acid"],
+      "description": "Visual theme preset."
+    },
+    {
+      "key": "rows",
+      "type": "number",
+      "default": 6,
+      "min": 4,
+      "max": 8,
+      "description": "Grid row count."
+    },
+    {
+      "key": "cols",
+      "type": "number",
+      "default": 6,
+      "min": 4,
+      "max": 8,
+      "description": "Grid column count."
+    },
+    {
+      "key": "tileTypes",
+      "type": "number",
+      "default": 5,
+      "min": 3,
+      "max": 6,
+      "description": "Number of distinct tile colors."
+    }
+  ],
+  "aiInstructions": "Adjust board dimensions in src/config.json and move budgets / target scores inside src/stages.json. Tile matching lives in findMatches().",
+  "files": [
+    { "path": "package.json", "type": "json" },
+    { "path": "index.html", "type": "html" },
+    { "path": "experience-contract.json", "type": "json" },
+    { "path": "src/config.json", "type": "json" },
+    { "path": "src/stages.json", "type": "json" },
+    { "path": "src/main.ts", "type": "script" },
+    { "path": "AI_GUIDE.md", "type": "markdown" }
+  ]
+}

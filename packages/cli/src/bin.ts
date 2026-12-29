@@ -4,6 +4,7 @@ import {
   addCommand,
   artPromptCommand,
   auditCommand,
+  blueprintCreateCommand,
   createCommand,
   diffCommand,
   exportCommand,
@@ -14,9 +15,12 @@ import {
   initCommand,
   listCommand,
   loginCommand,
+  planCommand,
   skinImportCommand,
   skinListCommand,
   STARTER_IDS,
+  templateCreateCommand,
+  templateListCommand,
   themeCommand,
   verifyCommand,
   type CliExportTarget,
@@ -30,6 +34,10 @@ const VALUED_FLAGS = new Set([
   '--theme',
   '--pack',
   '--tier',
+  '--kind',
+  '--category',
+  '--prompt',
+  '--blueprint',
   '--key',
   '--format',
   '--name',
@@ -234,6 +242,89 @@ async function main(): Promise<void> {
     } else {
       throw new Error(`Unknown gec subcommand "${sub}". Use: juicekit gec init | verify <file>`);
     }
+  } else if (cmd === 'plan') {
+    const prompt = flags.get('--prompt') ?? positionals.join(' ');
+    if (!prompt.trim()) {
+      throw new Error(
+        'Usage: juicekit plan "<plain-language game pitch>" [--name <id>] [--title <title>] [--free-only] [--out game-blueprint.json]'
+      );
+    }
+    const res = planCommand({
+      prompt,
+      gameId: flags.get('--name'),
+      title: flags.get('--title'),
+      freeOnly: bools.has('--free-only'),
+      outPath: flags.get('--out') ? resolve(cwd, flags.get('--out')!) : undefined,
+    });
+    console.log(JSON.stringify(res, null, 2));
+  } else if (cmd === 'template') {
+    const sub = positionals[0] ?? 'list';
+    if (sub === 'list') {
+      const items = await templateListCommand({
+        registry,
+        kind: flags.get('--kind'),
+        category: flags.get('--category'),
+        engine: flags.get('--engine'),
+        tier: flags.get('--tier'),
+      });
+      for (const t of items) {
+        console.log(
+          `${t.id.padEnd(22)} ${t.kind.padEnd(8)} ${t.tier.padEnd(5)} ${t.engines.join(',').padEnd(14)} ${t.description}`
+        );
+      }
+    } else if (sub === 'create') {
+      const blueprintFlag = flags.get('--blueprint');
+      const promptFlag = flags.get('--prompt');
+      if (blueprintFlag || promptFlag) {
+        const bp = blueprintFlag
+          ? resolve(cwd, blueprintFlag)
+          : planCommand({
+              prompt: promptFlag!,
+              gameId: flags.get('--name'),
+              title: flags.get('--title'),
+              freeOnly: bools.has('--free-only'),
+            }).blueprint;
+        const defaultDir = typeof bp === 'string' ? 'my-game' : bp.gameId;
+        const outDir = resolve(cwd, flags.get('--out') ?? flags.get('--name') ?? defaultDir);
+        const res = await blueprintCreateCommand({
+          blueprint: bp,
+          outDir,
+          registry,
+          allowLocalPro,
+        });
+        console.log(
+          `Scaffolded "${res.blueprint.title}" (${res.blueprint.templateId}/${res.blueprint.tierRequired}) -> ${res.outDir}`
+        );
+        console.log(`Bundled systems: ${res.resolvedDependencies.join(', ') || 'none'}`);
+        console.log(`Files (${res.filesWritten.length}): ${res.filesWritten.join(', ')}`);
+        return;
+      }
+      const id = positionals[1] ?? flags.get('--name');
+      if (!id)
+        throw new Error(
+          'Usage: juicekit template create <id> [--out <dir>] [--name <gameId>] [--title <title>] [--theme <preset>]'
+        );
+      const outDir = resolve(cwd, flags.get('--out') ?? flags.get('--name') ?? id);
+      const res = await templateCreateCommand({
+        id,
+        outDir,
+        gameId: flags.get('--name'),
+        title: flags.get('--title'),
+        theme: flags.get('--theme') as 'cyber' | undefined,
+        registry,
+        allowLocalPro,
+      });
+      console.log(`Created "${res.name}" (${res.kind}/${res.tier}) -> ${res.outDir}`);
+      if (res.resolvedDependencies.length) {
+        console.log(`Bundled systems: ${res.resolvedDependencies.join(', ')}`);
+      }
+      console.log(`Files (${res.filesWritten.length}): ${res.filesWritten.join(', ')}`);
+      console.log(`AI Guide: ${res.aiInstructions}`);
+    } else {
+      throw new Error(
+        `Unknown template subcommand "${sub}". Use: juicekit template list | create <id>`
+      );
+    }
   } else if (cmd === 'create') {
     const starter = (flags.get('--starter') ?? positionals[0] ?? 'arcade-canvas') as StarterId;
     const outDir = resolve(cwd, flags.get('--out') ?? flags.get('--name') ?? starter);
@@ -315,7 +406,7 @@ async function main(): Promise<void> {
     if (!report.passed) process.exit(1);
   } else {
     console.log(
-      `JuiceKit CLI — commands: init | create --starter <${STARTER_IDS.join('|')}> | login | list | add <names...> | theme <preset|file> | font <list|add> | skin <list|import> | art prompt | gec <init|verify> | export --target <pwa|poki|crazygames|android-twa|gamepad-win> | diff <name> | audit <file> | verify [--dir <dir>] [--url <url>] [--contract <file>] [--out <report.json>] [--no-browser]`
+      `JuiceKit CLI — commands: init | template <list|create> | create --starter <${STARTER_IDS.join('|')}> | login | list | add <names...> | theme <preset|file> | font <list|add> | skin <list|import> | art prompt | gec <init|verify> | export --target <pwa|poki|crazygames|android-twa|gamepad-win> | diff <name> | audit <file> | verify [--dir <dir>] [--url <url>] [--contract <file>] [--out <report.json>] [--no-browser]`
     );
   }
 }

@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "gameId": "vertical-climber",
+  "title": "Vertical Climber",
+  "profile": "arcade-meta",
+  "orientation": "portrait",
+  "totalLevels": 3,
+  "persistence": {
+    "storageKey": "jk_vertical-climber_v1"
+  }
+}

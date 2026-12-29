@@ -1,0 +1,31 @@
+{
+  "id": "wave-director",
+  "name": "Wave & Boss Director",
+  "kind": "system",
+  "category": "stages",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Deterministic wave spawner with inter-wave breather timers, defeat tracking, and boss wave hooks.",
+  "engines": ["vanilla", "kaplay", "phaser", "pixi", "three"],
+  "registryDependencies": ["theme-tokens", "audio-synth"],
+  "templateDependencies": [],
+  "npmDependencies": {},
+  "configParams": [
+    {
+      "key": "defaultBreatherSec",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 15,
+      "description": "Seconds between cleared waves before the next wave begins."
+    }
+  ],
+  "aiInstructions": "Import createWaveDirector from './systems/wave-director.js'. Call start(), invoke update(dt) each frame to receive WaveSpawnEvent entries, and call notifyDefeated() when enemies are removed.",
+  "files": [
+    {
+      "path": "src/systems/wave-director.ts",
+      "type": "script",
+      "source": "wave-director.ts"
+    }
+  ]
+}

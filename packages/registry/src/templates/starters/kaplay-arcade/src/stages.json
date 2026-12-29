@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Warmup Sector", "targetScore": 150, "starThresholds": [50, 150, 300] },
+  { "id": 2, "name": "Neon Pulse", "targetScore": 300, "starThresholds": [120, 300, 500] },
+  { "id": 3, "name": "Hyper Core", "targetScore": 500, "starThresholds": [250, 500, 800] }
+]

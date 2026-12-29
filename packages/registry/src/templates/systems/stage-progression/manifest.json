@@ -1,0 +1,35 @@
+{
+  "id": "stage-progression",
+  "name": "Stage Progression & Checkpoints",
+  "kind": "system",
+  "category": "stages",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Engine-agnostic stage unlocking, star ratings, checkpoints, and stage:clear event emitter driven by JSON definitions.",
+  "engines": ["vanilla", "kaplay", "phaser", "pixi", "three"],
+  "registryDependencies": ["theme-tokens", "audio-synth"],
+  "templateDependencies": [],
+  "npmDependencies": {},
+  "configParams": [
+    {
+      "key": "starThresholds",
+      "type": "json",
+      "default": [100, 300, 600],
+      "description": "Default score thresholds for 1, 2, and 3 stars."
+    },
+    {
+      "key": "unlockSequentially",
+      "type": "boolean",
+      "default": true,
+      "description": "When true, completing stage N unlocks stage N+1."
+    }
+  ],
+  "aiInstructions": "Import createStageProgression from './systems/stage-progression.js'. Pass JSON stage definitions from src/stages.json and optionally Juice.bus so stage:clear fires automatically.",
+  "files": [
+    {
+      "path": "src/systems/stage-progression.ts",
+      "type": "script",
+      "source": "stage-progression.ts"
+    }
+  ]
+}

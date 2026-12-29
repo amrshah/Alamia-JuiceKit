@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { FONT_PACKS, listFontPacks, ThemeEngine } from '@alamiasoft/juicekit';
+import { planGameFromPrompt } from '@alamiasoft/juicekit-registry/blueprint';
 import { createExperience, ProgressStore } from '@alamiasoft/juicekit/gec';
 import {
   REFERENCE_SKIN_PACKS,
@@ -28,6 +29,7 @@ import {
 import {
   createExperienceContract,
   ExperienceContractSchema,
+  GameBlueprintSchema,
   generateExperienceTestPlan,
   JuiceKitConfigSchema,
   THEME_PRESETS,
@@ -35,15 +37,21 @@ import {
   type ExperienceContract,
   type ExperienceTestPlan,
   type FontPackDefinition,
+  type GameBlueprint,
+  type GamePlanResult,
   type GecProfile,
   type JuiceKitConfig,
   type RegistryIndexEntry,
   type SupportedEngine,
+  type TemplateIndexEntry,
+  type TemplateKind,
   type ThemePresetName,
 } from '@alamiasoft/juicekit-schema';
 import {
   fetchComponentManifest,
   fetchRegistryIndex,
+  fetchTemplateIndex,
+  fetchTemplateManifest,
   type RegistryClientOptions,
 } from './registry-client.js';
 import { buildStarterTemplate, STARTER_IDS, type StarterId } from './starters.js';
@@ -641,4 +649,464 @@ export function createCommand(opts: {
     filesWritten.push(f.path);
   }
   return { outDir, starter: tpl.id, filesWritten, title: tpl.title };
+}
+
+export async function templateListCommand(
+  opts: RegistryClientOptions & {
+    kind?: string;
+    category?: string;
+    engine?: string;
+    tier?: string;
+  }
+): Promise<TemplateIndexEntry[]> {
+  const idx = await fetchTemplateIndex(opts);
+  return idx.templates.filter((t) => {
+    if (opts.kind && t.kind !== opts.kind) return false;
+    if (opts.category && t.category !== opts.category) return false;
+    if (opts.tier && t.tier !== opts.tier) return false;
+    if (opts.engine && !t.engines.includes(opts.engine as SupportedEngine)) return false;
+    return true;
+  });
+}
+
+function applyTemplateOverrides(
+  filePath: string,
+  content: string,
+  opts: { gameId?: string; title?: string; theme?: ThemePresetName }
+): string {
+  if (filePath === 'package.json' && opts.gameId) {
+    const pkg = JSON.parse(content) as Record<string, unknown>;
+    pkg.name = opts.gameId;
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  }
+  if (filePath === 'experience-contract.json') {
+    const gec = JSON.parse(content) as Record<string, unknown>;
+    if (opts.gameId) {
+      gec.gameId = opts.gameId;
+      const persistence = (gec.persistence ?? {}) as Record<string, unknown>;
+      persistence.storageKey = `jk_${opts.gameId}_v1`;
+      gec.persistence = persistence;
+    }
+    if (opts.title) gec.title = opts.title;
+    return `${JSON.stringify(gec, null, 2)}\n`;
+  }
+  if (filePath === 'src/config.json' && opts.theme) {
+    const cfg = JSON.parse(content) as Record<string, unknown>;
+    cfg.theme = opts.theme;
+    return `${JSON.stringify(cfg, null, 2)}\n`;
+  }
+  if (filePath === 'index.html' && opts.title) {
+    return content.replace(/<title>[\s\S]*?<\/title>/i, `<title>${opts.title}</title>`);
+  }
+  if (filePath === 'src/main.ts') {
+    let out = content;
+    if (opts.gameId) {
+      out = out.replace(
+        /(createExperienceContract\([\s\S]*?\bgameId:\s*)(['"])[^'"]*\2/,
+        `$1'${opts.gameId.replaceAll("'", '')}'`
+      );
+    }
+    if (opts.title) {
+      const safeTitle = opts.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      out = out.replace(
+        /(createExperienceContract\([\s\S]*?\btitle:\s*)(['"])[^'"]*\2/,
+        `$1'${safeTitle}'`
+      );
+      out = out.replace(
+        /(mount(?:Pro)?ExperienceShell\([\s\S]*?\btitle:\s*)(['"])[^'"]*\2/,
+        `$1'${safeTitle}'`
+      );
+      out = out.replace(
+        /(mountArcadeShell\([\s\S]*?\btitle:\s*)(['"])[^'"]*\2/,
+        `$1'${safeTitle}'`
+      );
+    }
+    return out;
+  }
+  return content;
+}
+
+function buildSystemsBarrel(systemIds: string[]): string {
+  const unique = Array.from(new Set(systemIds));
+  const exports: string[] = [];
+  const imports: string[] = [];
+  const body: string[] = [];
+
+  if (unique.includes('stage-progression')) {
+    imports.push(
+      "import { createStageProgression, type StageDefinition } from './stage-progression.js';"
+    );
+    exports.push("export * from './stage-progression.js';");
+    body.push(
+      '  stageProgression: createStageProgression((ctx.stages ?? []) as StageDefinition[], { bus: ctx.bus }),'
+    );
+  }
+  if (unique.includes('difficulty-curve')) {
+    imports.push("import { createDifficultyCurve } from './difficulty-curve.js';");
+    exports.push("export * from './difficulty-curve.js';");
+    body.push("  difficultyCurve: createDifficultyCurve({ mode: 'logarithmic', stepSize: 18 }),");
+  }
+  if (unique.includes('collectibles-powerups')) {
+    imports.push("import { createPowerupManager } from './collectibles-powerups.js';");
+    exports.push("export * from './collectibles-powerups.js';");
+    body.push('  powerups: createPowerupManager([], { audio: ctx.audio, bus: ctx.bus }),');
+  }
+  if (unique.includes('wave-director')) {
+    imports.push("import { createWaveDirector } from './wave-director.js';");
+    exports.push("export * from './wave-director.js';");
+    body.push('  waveDirector: createWaveDirector([]),');
+  }
+  if (unique.includes('economy-rewards')) {
+    imports.push("import { createEconomyManager } from './economy-rewards.js';");
+    exports.push("export * from './economy-rewards.js';");
+    body.push('  economy: createEconomyManager({}, { audio: ctx.audio, bus: ctx.bus }),');
+  }
+
+  for (const id of unique) {
+    const exp = `export * from './${id}.js';`;
+    if (!exports.includes(exp)) exports.push(exp);
+  }
+
+  return `${imports.join('\n')}${imports.length ? '\n\n' : ''}${exports.join('\n')}
+
+export interface BlueprintSystemsContext {
+  stages?: unknown[];
+  bus?: { emit(event: string, payload?: unknown): void };
+  audio?: { play(hook: string, opts?: Record<string, unknown>): void };
+}
+
+export function createBlueprintSystems(ctx: BlueprintSystemsContext = {}) {
+  return {
+${body.join('\n')}
+  };
+}
+`;
+}
+
+function emitProjectToolingAndSystemsBarrel(
+  outDir: string,
+  filesWritten: string[],
+  rootKind: TemplateKind,
+  bundledSystemIds: string[]
+): void {
+  if (rootKind !== 'game' && rootKind !== 'starter') return;
+
+  const tsconfigPath = join(outDir, 'tsconfig.json');
+  if (!existsSync(tsconfigPath)) {
+    const tsconfig = {
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'bundler',
+        resolveJsonModule: true,
+        strict: true,
+        noEmit: true,
+        skipLibCheck: true,
+        esModuleInterop: true,
+      },
+      include: ['src'],
+    };
+    writeFileSync(tsconfigPath, `${JSON.stringify(tsconfig, null, 2)}\n`, 'utf8');
+    filesWritten.push('tsconfig.json');
+  }
+
+  const viteConfigPath = join(outDir, 'vite.config.ts');
+  if (!existsSync(viteConfigPath)) {
+    const viteConfig = `import { defineConfig } from 'vite';
+
+export default defineConfig({
+  base: './',
+  build: {
+    sourcemap: false,
+  },
+});
+`;
+    writeFileSync(viteConfigPath, viteConfig, 'utf8');
+    filesWritten.push('vite.config.ts');
+  }
+
+  const sysIds = bundledSystemIds.filter((id) =>
+    existsSync(join(outDir, 'src/systems', `${id}.ts`))
+  );
+  if (sysIds.length > 0) {
+    const barrelPath = join(outDir, 'src/systems/index.ts');
+    writeFileSync(barrelPath, buildSystemsBarrel(sysIds), 'utf8');
+    filesWritten.push('src/systems/index.ts');
+
+    const mainPath = join(outDir, 'src/main.ts');
+    if (existsSync(mainPath)) {
+      let mainSrc = readFileSync(mainPath, 'utf8');
+      if (!mainSrc.includes('./systems/index.js')) {
+        mainSrc = `import { createBlueprintSystems } from './systems/index.js';\n${mainSrc}`;
+        const wireRe = /(JuiceUI\.wire\([^;\n]*\);)/;
+        const stagesArg = mainSrc.includes('stagesData') ? 'stages: stagesData, ' : '';
+        const initSnippet = `$1\nconst blueprintSystems = createBlueprintSystems({ ${stagesArg}bus: Juice.bus as { emit(event: string, payload?: unknown): void }, audio: Juice.audio });\n(gWin as unknown as Record<string, unknown>).__JUICEKIT_SYSTEMS__ = blueprintSystems;`;
+        if (wireRe.test(mainSrc)) {
+          mainSrc = mainSrc.replace(wireRe, initSnippet);
+        } else {
+          mainSrc += `\nconst blueprintSystems = createBlueprintSystems({ ${stagesArg}bus: Juice.bus as { emit(event: string, payload?: unknown): void }, audio: Juice.audio });\n(gWin as unknown as Record<string, unknown>).__JUICEKIT_SYSTEMS__ = blueprintSystems;\n`;
+        }
+        writeFileSync(mainPath, mainSrc, 'utf8');
+      }
+    }
+  }
+}
+
+export async function templateCreateCommand(
+  opts: RegistryClientOptions & {
+    id: string;
+    outDir: string;
+    gameId?: string;
+    title?: string;
+    theme?: ThemePresetName;
+  }
+): Promise<{
+  outDir: string;
+  id: string;
+  name: string;
+  kind: TemplateKind;
+  tier: 'free' | 'pro';
+  resolvedDependencies: string[];
+  registryDependencies: string[];
+  filesWritten: string[];
+  aiInstructions: string;
+}> {
+  const apiKey = opts.apiKey ?? readSavedApiKey();
+  const clientOpts: RegistryClientOptions = {
+    registry: opts.registry,
+    apiKey,
+    allowLocalPro: opts.allowLocalPro,
+  };
+  const idx = await fetchTemplateIndex(clientOpts);
+  const byId = new Map(idx.templates.map((t) => [t.id, t]));
+  const rootEntry = byId.get(opts.id);
+  if (!rootEntry) {
+    throw new Error(`Unknown template "${opts.id}". Run "juicekit template list" to view options.`);
+  }
+
+  // DFS dependency resolution (dependencies written first)
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+  const orderedIds: string[] = [];
+  const visit = (id: string): void => {
+    if (visited.has(id)) return;
+    if (visiting.has(id)) throw new Error(`Circular template dependency involving "${id}".`);
+    const entry = byId.get(id);
+    if (!entry) throw new Error(`Missing template dependency "${id}".`);
+    visiting.add(id);
+    for (const dep of entry.templateDependencies) visit(dep);
+    visiting.delete(id);
+    visited.add(id);
+    orderedIds.push(id);
+  };
+  visit(rootEntry.id);
+
+  const manifests = await Promise.all(
+    orderedIds.map((id) => {
+      const entry = byId.get(id)!;
+      return fetchTemplateManifest(id, entry.tier, clientOpts);
+    })
+  );
+
+  const gameId = opts.gameId
+    ? opts.gameId
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+    : undefined;
+  const outDir = resolve(opts.outDir);
+  mkdirSync(outDir, { recursive: true });
+
+  const filesWritten: string[] = [];
+  const regDepsSet = new Set<string>();
+  for (const m of manifests) {
+    for (const dep of m.registryDependencies) regDepsSet.add(dep);
+    for (const f of m.files) {
+      const content =
+        m.id === rootEntry.id
+          ? applyTemplateOverrides(f.path, f.content, {
+              gameId,
+              title: opts.title,
+              theme: opts.theme,
+            })
+          : f.content;
+      const dest = join(outDir, f.path);
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, content, 'utf8');
+      filesWritten.push(f.path);
+    }
+  }
+
+  const bundledSystemIds = manifests.filter((m) => m.kind === 'system').map((m) => m.id);
+  emitProjectToolingAndSystemsBarrel(outDir, filesWritten, rootEntry.kind, bundledSystemIds);
+
+  return {
+    outDir,
+    id: rootEntry.id,
+    name: rootEntry.name,
+    kind: rootEntry.kind,
+    tier: rootEntry.tier,
+    resolvedDependencies: orderedIds.filter((id) => id !== rootEntry.id),
+    registryDependencies: Array.from(regDepsSet),
+    filesWritten,
+    aiInstructions: rootEntry.aiInstructions,
+  };
+}
+
+export function planCommand(opts: {
+  prompt: string;
+  title?: string;
+  gameId?: string;
+  freeOnly?: boolean;
+  outPath?: string;
+}): GamePlanResult & { writtenPath?: string } {
+  const result = planGameFromPrompt({
+    prompt: opts.prompt,
+    title: opts.title,
+    gameId: opts.gameId,
+    freeOnly: opts.freeOnly,
+  });
+  let writtenPath: string | undefined;
+  if (opts.outPath) {
+    writtenPath = resolve(opts.outPath);
+    mkdirSync(dirname(writtenPath), { recursive: true });
+    writeFileSync(writtenPath, `${JSON.stringify(result.blueprint, null, 2)}\n`, 'utf8');
+  }
+  return { ...result, ...(writtenPath ? { writtenPath } : {}) };
+}
+
+export async function blueprintCreateCommand(
+  opts: RegistryClientOptions & {
+    blueprint: GameBlueprint | string;
+    outDir: string;
+  }
+): Promise<{
+  outDir: string;
+  blueprint: GameBlueprint;
+  resolvedDependencies: string[];
+  filesWritten: string[];
+}> {
+  const raw =
+    typeof opts.blueprint === 'string'
+      ? JSON.parse(readFileSync(resolve(opts.blueprint), 'utf8'))
+      : opts.blueprint;
+  const blueprint = GameBlueprintSchema.parse(raw);
+
+  const apiKey = opts.apiKey ?? readSavedApiKey();
+  const clientOpts: RegistryClientOptions = {
+    registry: opts.registry,
+    apiKey,
+    allowLocalPro: opts.allowLocalPro,
+  };
+
+  const idx = await fetchTemplateIndex(clientOpts);
+  const byId = new Map(idx.templates.map((t) => [t.id, t]));
+  const rootEntry = byId.get(blueprint.templateId);
+  if (!rootEntry) {
+    throw new Error(`Blueprint references unknown template "${blueprint.templateId}".`);
+  }
+
+  // Resolve base template + any extra approved gameplay systems
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+  const orderedIds: string[] = [];
+  const visit = (id: string): void => {
+    if (visited.has(id)) return;
+    if (visiting.has(id)) throw new Error(`Circular template dependency involving "${id}".`);
+    const entry = byId.get(id);
+    if (!entry) throw new Error(`Missing template dependency "${id}".`);
+    visiting.add(id);
+    for (const dep of entry.templateDependencies) visit(dep);
+    visiting.delete(id);
+    visited.add(id);
+    orderedIds.push(id);
+  };
+  for (const sysId of blueprint.systems) {
+    if (byId.has(sysId)) visit(sysId);
+  }
+  visit(rootEntry.id);
+
+  const manifests = await Promise.all(
+    orderedIds.map((id) => fetchTemplateManifest(id, byId.get(id)!.tier, clientOpts))
+  );
+
+  const outDir = resolve(opts.outDir);
+  mkdirSync(outDir, { recursive: true });
+  const filesWritten: string[] = [];
+
+  for (const m of manifests) {
+    for (const f of m.files) {
+      let content =
+        m.id === rootEntry.id
+          ? applyTemplateOverrides(f.path, f.content, {
+              gameId: blueprint.gameId,
+              title: blueprint.title,
+              theme: blueprint.theme,
+            })
+          : f.content;
+
+      if (m.id === rootEntry.id && f.path === 'src/config.json') {
+        const baseCfg = JSON.parse(content) as Record<string, unknown>;
+        content = `${JSON.stringify(
+          {
+            ...baseCfg,
+            ...blueprint.config,
+            theme: blueprint.theme,
+            ...(blueprint.themeState ? { themeState: blueprint.themeState } : {}),
+            audioPack: blueprint.audioPack,
+            inputProfile: blueprint.inputProfile,
+            edition: blueprint.edition,
+          },
+          null,
+          2
+        )}\n`;
+      }
+      if (m.id === rootEntry.id && f.path === 'src/stages.json' && blueprint.stages.length > 0) {
+        content = `${JSON.stringify(blueprint.stages, null, 2)}\n`;
+      }
+
+      const dest = join(outDir, f.path);
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, content, 'utf8');
+      filesWritten.push(f.path);
+    }
+  }
+
+  // Write portable game-blueprint.json & CUSTOM_DELTA.md
+  const bpFile = join(outDir, 'game-blueprint.json');
+  writeFileSync(bpFile, `${JSON.stringify(blueprint, null, 2)}\n`, 'utf8');
+  filesWritten.push('game-blueprint.json');
+
+  const deltaLines = [
+    `# ${blueprint.title} — Custom Gameplay Delta`,
+    '',
+    `> Generated from approved \`game-blueprint.json\` (\`${blueprint.templateId}\` · \`${blueprint.edition}\` · \`${blueprint.theme}\`).`,
+    '',
+    '## Original Pitch',
+    blueprint.prompt,
+    '',
+    '## Already Wired (Zero Extra Plumbing Needed)',
+    `- **Base Template:** \`${blueprint.templateId}\` (${blueprint.engine})`,
+    `- **Bundled Systems:** ${blueprint.systems.map((s) => `\`${s}\``).join(', ') || 'none'}`,
+    `- **Approved UI Components:** ${blueprint.components.map((c) => `\`${c}\``).join(', ') || 'none'}`,
+    `- **Stages:** ${blueprint.stages.map((s) => s.name).join(' → ')}`,
+    '',
+    '## Unique Mechanics To Implement Next',
+    ...(blueprint.customMechanics.length > 0
+      ? blueprint.customMechanics.map((m) => `- [ ] ${m}`)
+      : ['- [ ] Customize core visuals, audio cues, and win/loss feel inside `src/main.ts`.']),
+    '',
+  ];
+  writeFileSync(join(outDir, 'CUSTOM_DELTA.md'), deltaLines.join('\n'), 'utf8');
+  filesWritten.push('CUSTOM_DELTA.md');
+
+  const bundledSystemIds = manifests.filter((m) => m.kind === 'system').map((m) => m.id);
+  emitProjectToolingAndSystemsBarrel(outDir, filesWritten, rootEntry.kind, bundledSystemIds);
+
+  return {
+    outDir,
+    blueprint,
+    resolvedDependencies: orderedIds.filter((id) => id !== rootEntry.id),
+    filesWritten,
+  };
 }

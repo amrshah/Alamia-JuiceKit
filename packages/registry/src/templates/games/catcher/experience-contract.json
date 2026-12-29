@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "gameId": "catcher",
+  "title": "Arcade Catcher",
+  "profile": "arcade-meta",
+  "orientation": "portrait",
+  "totalLevels": 3,
+  "stages": {
+    "splash": { "enabled": true, "durationMs": 800 },
+    "home": { "enabled": true, "showContinue": true },
+    "dailyReward": { "enabled": false },
+    "levelSelect": { "enabled": false },
+    "preGame": { "enabled": false },
+    "pause": { "enabled": true },
+    "result": { "enabled": true },
+    "postGame": { "enabled": true }
+  },
+  "persistence": { "storageKey": "jk_catcher_v1" }
+}

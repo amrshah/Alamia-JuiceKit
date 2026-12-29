@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist-lib/index.d.ts",
       "import": "./dist-lib/index.js"
+    },
+    "./blueprint": {
+      "types": "./dist-lib/blueprint-planner.d.ts",
+      "import": "./dist-lib/blueprint-planner.js"
     }
   },
   "scripts": {

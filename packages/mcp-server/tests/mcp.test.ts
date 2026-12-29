@@ -6,7 +6,7 @@ import { executeMcpTool, handleMcpJsonRpc, MCP_TOOL_DEFINITIONS } from '../src/i
 const registryDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../registry/dist');
 
 describe('@alamiasoft/juicekit-mcp', () => {
-  it('exposes all 8 canonical tools', () => {
+  it('exposes all 11 canonical tools', () => {
     expect(MCP_TOOL_DEFINITIONS.map((t) => t.name)).toEqual([
       'list_components',
       'get_component',
@@ -16,6 +16,9 @@ describe('@alamiasoft/juicekit-mcp', () => {
       'audit_game',
       'generate_experience_contract',
       'verify_experience_journey',
+      'list_templates',
+      'get_template',
+      'plan_game',
     ]);
   });
 
@@ -51,7 +54,8 @@ describe('@alamiasoft/juicekit-mcp', () => {
       'scaffold_game_shell',
       { genre: 'space-arena', stages: 5, driver: 'gamepad-win' },
       { registryDir }
-    ) as { html: string };
+    ) as { html: string; recommendedTemplate: string };
+    expect(shell.recommendedTemplate).toBe('arcade-shooter');
     const audit = executeMcpTool('audit_game', { html_or_source: shell.html }, { registryDir }) as {
       passed: boolean;
       score: number;
@@ -65,7 +69,7 @@ describe('@alamiasoft/juicekit-mcp', () => {
     expect((init.result as { serverInfo: { name: string } }).serverInfo.name).toBe('juicekit-mcp');
 
     const list = handleMcpJsonRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { registryDir });
-    expect((list.result as { tools: unknown[] }).tools).toHaveLength(8);
+    expect((list.result as { tools: unknown[] }).tools).toHaveLength(11);
 
     const gec = executeMcpTool(
       'generate_experience_contract',
@@ -96,5 +100,41 @@ describe('@alamiasoft/juicekit-mcp', () => {
       (call.result as { content: Array<{ text: string }> }).content[0]!.text
     ) as unknown[];
     expect(content.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('lists templates, bundles dependencies, and enforces Pro API key gating', () => {
+    const freeTpls = executeMcpTool(
+      'list_templates',
+      { tier: 'free' },
+      { registryDir }
+    ) as unknown[];
+    expect(freeTpls).toHaveLength(15);
+
+    const runner = executeMcpTool('get_template', { id: 'endless-runner' }, { registryDir }) as {
+      template: { id: string };
+      dependencies: Array<{ id: string }>;
+    };
+    expect(runner.template.id).toBe('endless-runner');
+    expect(runner.dependencies.map((d) => d.id)).toEqual(
+      expect.arrayContaining(['stage-progression', 'difficulty-curve', 'collectibles-powerups'])
+    );
+
+    expect(
+      executeMcpTool('list_templates', { tier: 'pro' }, { registryDir }) as unknown[]
+    ).toHaveLength(0);
+
+    const planned = executeMcpTool(
+      'plan_game',
+      {
+        prompt: '2D endless runner with rings and 2 zones (Beach, Canyon), no ads',
+        free_only: true,
+      },
+      { registryDir }
+    ) as {
+      blueprint: { templateId: string; tierRequired: string; stages: Array<{ name: string }> };
+    };
+    expect(planned.blueprint.templateId).toBe('endless-runner');
+    expect(planned.blueprint.tierRequired).toBe('free');
+    expect(planned.blueprint.stages.map((s) => s.name)).toEqual(['Beach', 'Canyon']);
   });
 });

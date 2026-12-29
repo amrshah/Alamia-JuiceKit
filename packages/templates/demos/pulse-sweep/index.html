@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b18" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Crect x='14' y='14' width='16' height='16' rx='4' fill='%23f59e0b'/%3E%3Crect x='34' y='14' width='16' height='16' rx='4' fill='%230ea5e9'/%3E%3Crect x='14' y='34' width='16' height='16' rx='4' fill='%230ea5e9'/%3E%3Crect x='34' y='34' width='16' height='16' rx='4' fill='%23f59e0b'/%3E%3C/svg%3E"
+    />
+    <title>Pulse Sweep (KAPLAY) — JuiceKit Showcase</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-F215BYZs.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cqj_ZaFi.css">
+  </head>
+  <body>
+    <main id="game-shell" class="ps-shell">
+      <header class="ps-top-bar" aria-label="Game status and actions">
+        <div id="hud-slot" class="ps-hud-slot" aria-label="Score and board stability"></div>
+        <div class="ps-top-subrow">
+          <div id="ps-stage-title" class="ps-stage-title">Stage 1 / 8 · Harmonic Gate</div>
+          <div class="ps-hud-actions" aria-label="Game controls">
+            <button
+              id="btn-home"
+              class="ps-icon-btn jui-interactive"
+              type="button"
+              aria-label="Home menu"
+            >
+              ⌂
+            </button>
+            <button
+              id="btn-settings"
+              class="ps-icon-btn jui-interactive"
+              type="button"
+              aria-label="Settings"
+            >
+              ⚙
+            </button>
+            <button
+              id="btn-pause"
+              class="ps-icon-btn jui-interactive"
+              type="button"
+              aria-label="Pause"
+            >
+              ⏸
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section id="mobile-telemetry" class="ps-mobile-telemetry" aria-label="Live stage telemetry">
+        <div class="ps-tel-item">
+          <span class="ps-tel-label">Shield</span>
+          <strong id="ps-mob-shield" class="ps-tel-val">12/12</strong>
+        </div>
+        <div class="ps-tel-item">
+          <span class="ps-tel-label">Armed</span>
+          <strong id="ps-mob-armed" class="ps-tel-val">0×</strong>
+        </div>
+        <div class="ps-tel-item">
+          <span class="ps-tel-label">Next</span>
+          <div id="ps-mob-next" class="ps-mini-quartet" aria-label="Next block preview"></div>
+        </div>
+        <button
+          id="btn-mob-overdrive"
+          class="ps-overdrive-chip jui-interactive"
+          type="button"
+          disabled
+        >
+          Overdrive <span id="ps-mob-od">0%</span>
+        </button>
+      </section>
+
+      <div class="ps-stage-row">
+        <aside class="ps-side-panel ps-side-left" aria-label="Controls and upcoming queue">
+          <h2>Controls</h2>
+          <ul class="ps-controls-list">
+            <li><kbd>Move / Drag</kbd> Align column</li>
+            <li><kbd>Click / Tap</kbd> or <kbd>W / ↑</kbd> Rotate 2×2</li>
+            <li><kbd>Space / ↓ / Swipe ↓</kbd> Hard Drop</li>
+            <li><kbd>E / Shift</kbd> Trigger Overdrive</li>
+          </ul>
+
+          <h2 class="ps-side-subhead">Next Queue</h2>
+          <div id="ps-next-queue" class="ps-next-queue" aria-label="Upcoming 2x2 blocks"></div>
+
+          <h2 class="ps-side-subhead">Overdrive Pulse</h2>
+          <div class="ps-od-meter">
+            <div class="ps-meter-track">
+              <div id="ps-od-fill" class="ps-meter-fill ps-od-fill"></div>
+            </div>
+            <button
+              id="btn-overdrive"
+              class="ps-action-btn jui-interactive"
+              type="button"
+              disabled
+            >
+              Overdrive (0%)
+            </button>
+          </div>
+        </aside>
+
+        <div class="ps-stage-frame">
+          <canvas
+            id="game-canvas"
+            tabindex="0"
+            aria-label="Pulse Sweep KAPLAY rhythm block boss breaker canvas"
+          ></canvas>
+        </div>
+
+        <aside class="ps-side-panel ps-side-right" aria-label="Boss core shield and stage intel">
+          <h2 id="ps-boss-name">Aegis Relay I</h2>
+          <div class="ps-boss-meter">
+            <div class="ps-meter-head">
+              <span id="ps-shield-text">12 / 12 Shield</span>
+              <span id="ps-bpm-text">118 BPM</span>
+            </div>
+            <div class="ps-meter-track">
+              <div id="ps-shield-fill" class="ps-meter-fill ps-shield-fill"></div>
+            </div>
+          </div>
+          <p id="ps-stage-note" class="ps-stage-note">
+            Form 2x2 monochromatic squares. Each scan fires laser salvos straight into the Boss Shield.
+          </p>
+
+          <h2 class="ps-side-subhead">Sweep Telemetry</h2>
+          <dl class="ps-stats-grid">
+            <div>
+              <dt>Armed Squares</dt>
+              <dd id="ps-stat-armed">0</dd>
+            </div>
+            <div>
+              <dt>Best Sweep</dt>
+              <dd id="ps-stat-chain">0×</dd>
+            </div>
+            <div>
+              <dt>Stage Score</dt>
+              <dd id="ps-stat-score">0</dd>
+            </div>
+            <div>
+              <dt>3★ Target</dt>
+              <dd id="ps-stat-goal">6,090</dd>
+            </div>
+          </dl>
+
+          <div class="ps-meta-summary">
+            <span id="ps-meta-stars">0 / 24 ★</span>
+            <span aria-hidden="true">·</span>
+            <span id="ps-meta-coins">0 Coins</span>
+          </div>
+        </aside>
+      </div>
+
+      <div id="ps-touch-bar" class="ps-touch-bar" aria-label="Optional on-screen controls" hidden>
+        <div class="ps-touch-group">
+          <button id="btn-left" class="ps-pad-btn jui-interactive" type="button" aria-label="Move left">
+            ◀
+          </button>
+          <button id="btn-right" class="ps-pad-btn jui-interactive" type="button" aria-label="Move right">
+            ▶
+          </button>
+        </div>
+        <div class="ps-touch-group">
+          <button id="btn-rotate" class="ps-pad-btn ps-pad-accent jui-interactive" type="button" aria-label="Rotate block">
+            ⟳
+          </button>
+          <button id="btn-drop" class="ps-pad-btn ps-pad-primary jui-interactive" type="button" aria-label="Hard drop">
+            ▼
+          </button>
+        </div>
+      </div>
+
+      <!-- GEC v1.1 Executable Experience Shell: Splash -> Home -> Daily Reward -> Level Select -->
+      <div id="ps-splash" class="ps-screen-overlay" role="dialog" aria-modal="true" aria-label="Pulse Sweep launch screen">
+        <div class="ps-splash-card">
+          <div class="ps-emblem" aria-hidden="true">
+            <span class="ps-emblem-a">◆</span>
+            <span class="ps-emblem-b">○</span>
+            <span class="ps-emblem-b">○</span>
+            <span class="ps-emblem-a">◆</span>
+          </div>
+          <h1 class="ps-brand-title">Pulse Sweep</h1>
+          <p class="ps-brand-sub">Beat-Synced Block Breaker · 8 Handcrafted Boss Stages</p>
+          <button id="btn-splash-continue" class="ps-primary-btn jui-interactive" type="button">
+            Tap to Enter
+          </button>
+        </div>
+      </div>
+
+      <div id="ps-home" class="ps-screen-overlay" role="dialog" aria-modal="true" aria-label="Pulse Sweep home menu" hidden>
+        <div class="ps-home-card">
+          <div class="ps-home-header">
+            <h1 class="ps-brand-title">Pulse Sweep</h1>
+            <div class="ps-home-meta">
+              <span id="ps-home-stars">0 / 24 ★</span>
+              <span aria-hidden="true">·</span>
+              <span id="ps-home-coins">0 Coins</span>
+            </div>
+          </div>
+          <p class="ps-home-desc">
+            Drop 2×2 elemental blocks to build matching squares. As the beat scanner sweeps across, every armed cluster fires laser salvos to shatter the Boss Shield.
+          </p>
+          <div class="ps-home-actions">
+            <button id="btn-play-primary" class="ps-primary-btn jui-interactive" type="button">
+              Play Stage 1
+            </button>
+            <div class="ps-home-secondary-row">
+              <button id="btn-open-levels" class="ps-secondary-btn jui-interactive" type="button">
+                Stages
+              </button>
+              <button id="btn-open-daily" class="ps-secondary-btn jui-interactive" type="button">
+                Daily Reward
+              </button>
+              <button id="btn-home-settings" class="ps-secondary-btn jui-interactive" type="button">
+                Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ps-level-modal" class="ps-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="ps-levels-heading" hidden>
+        <div class="ps-modal-sheet">
+          <div class="ps-modal-head">
+            <h2 id="ps-levels-heading">Select Stage</h2>
+            <button id="btn-close-levels" class="ps-icon-btn jui-interactive" type="button" aria-label="Close stage select">
+              ✕
+            </button>
+          </div>
+          <div id="ps-level-grid" class="ps-level-grid"></div>
+        </div>
+      </div>
+
+      <div id="ps-daily-modal" class="ps-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="ps-daily-heading" hidden>
+        <div class="ps-modal-sheet">
+          <div class="ps-modal-head">
+            <h2 id="ps-daily-heading">Daily Reward</h2>
+            <button id="btn-close-daily" class="ps-icon-btn jui-interactive" type="button" aria-label="Close daily reward">
+              ✕
+            </button>
+          </div>
+          <p id="ps-daily-status" class="ps-daily-status">Claim your UTC daily bonus coins.</p>
+          <div id="ps-daily-grid" class="ps-daily-grid"></div>
+          <button id="btn-claim-daily" class="ps-primary-btn jui-interactive" type="button">
+            Claim Today's Bonus
+          </button>
+        </div>
+      </div>
+
+      <div id="juice-overlay" aria-live="polite"></div>
+      <div id="ps-xray-layer" class="ps-xray-layer" hidden></div>
+    </main>
+  </body>
+</html>

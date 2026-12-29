@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b18" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Cpath d='M12 52L28 32L20 14L42 14L50 32L34 52Z' fill='%231e294a' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Crect x='24' y='18' width='16' height='28' rx='6' fill='%23f43f5e' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <title>Neon Drift — Cyber Skyway Apex Racer</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-D3Wa0wMf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Jt_Thx8e.css">
+  </head>
+  <body data-jk-theme="scifi">
+    <div id="nd-shell">
+      <header class="top-bar">
+        <div id="hud-slot" class="hud-slot"></div>
+        <div class="bar-controls">
+          <div class="stage-meta">
+            <span id="stage-badge" class="stage-badge">CIRCUIT 1 / 10</span>
+            <h1 id="stage-title" class="stage-title">Skyline Ramp</h1>
+          </div>
+          <div class="bar-actions">
+            <button type="button" id="btn-home" class="nd-btn nd-btn-ghost" aria-label="Home">
+              ⌂ Home
+            </button>
+            <button type="button" id="btn-settings" class="nd-btn nd-btn-ghost" aria-label="Settings">
+              ⚙ Settings
+            </button>
+            <button type="button" id="btn-pause" class="nd-btn nd-btn-primary" aria-label="Pause">
+              ⏸ Pause
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="mobile-telemetry" class="mobile-telemetry" aria-label="Live telemetry">
+        <div class="mob-stat">
+          <span class="mob-k">DIST</span>
+          <span id="mob-dist" class="mob-v">0%</span>
+        </div>
+        <div class="mob-stat">
+          <span class="mob-k">HEAT</span>
+          <span id="mob-heat" class="mob-v">x1</span>
+        </div>
+        <div class="mob-stat">
+          <span class="mob-k">SHIELD</span>
+          <span id="mob-phase" class="mob-v">0</span>
+        </div>
+        <button type="button" id="mob-overdrive" class="nd-btn nd-btn-overdrive mob-skill">
+          ⚡ NITRO <span id="mob-od-pct">0%</span>
+        </button>
+        <button type="button" id="mob-grip" class="nd-btn nd-btn-grip mob-skill">
+          🧲 GRIP
+        </button>
+      </div>
+
+      <main class="play-layout">
+        <aside class="side-panel left-panel" aria-label="Drift Telemetry">
+          <section class="panel-card">
+            <div class="panel-k">SKYWAY TELEMETRY</div>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <span class="stat-k">PROGRESS</span>
+                <strong id="side-dist" class="stat-v">0%</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">DRIFT HEAT</span>
+                <strong id="side-heat" class="stat-v accent">x1</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">SPEED</span>
+                <strong id="side-speed" class="stat-v">268 KM/H</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">PB GHOST</span>
+                <strong id="side-pb" class="stat-v">--.-s</strong>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div id="side-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </section>
+
+          <section id="boss-panel" class="panel-card boss-card" hidden>
+            <div class="panel-k danger">BOSS RIVAL PURSUIT</div>
+            <div id="boss-name" class="boss-name">VIPER-04 INTERCEPTOR</div>
+            <div id="boss-sub" class="boss-sub">Draft behind exhaust to charge Overdrive!</div>
+            <div id="boss-shields" class="boss-shields"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-k">ACTIVE SYSTEMS</div>
+            <div class="od-bar-label">
+              <span>OVERDRIVE NITRO</span>
+              <strong id="side-od-pct">0%</strong>
+            </div>
+            <div class="od-bar">
+              <div id="side-od-fill" class="od-fill" style="width: 0%"></div>
+            </div>
+            <div class="skill-stack">
+              <button type="button" id="btn-overdrive" class="nd-btn nd-btn-overdrive">
+                ⚡ OVERDRIVE NITRO (Shift / E)
+              </button>
+              <button type="button" id="btn-grip" class="nd-btn nd-btn-grip">
+                🧲 MAGNET GRIP (Q)
+              </button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="stage-center">
+          <div id="stage-wrap" class="stage-wrap">
+            <canvas id="game-canvas" tabindex="0" aria-label="Neon Drift Skyway Arena"></canvas>
+            <div id="juice-overlay" aria-hidden="true"></div>
+            <div id="xray-layer" class="nd-xray-layer" hidden></div>
+          </div>
+
+          <div id="nd-touch-bar" class="nd-touch-bar" hidden aria-label="On-screen drift controls">
+            <button type="button" id="btn-touch-drift" class="nd-btn nd-btn-primary touch-big">
+              🏎️ HOLD TO DRIFT RIGHT · RELEASE LEFT
+            </button>
+            <button type="button" id="btn-touch-od" class="nd-btn nd-btn-overdrive touch-sm">
+              ⚡ NITRO
+            </button>
+            <button type="button" id="btn-touch-grip" class="nd-btn nd-btn-grip touch-sm">
+              🧲 GRIP
+            </button>
+          </div>
+        </section>
+
+        <aside class="side-panel right-panel" aria-label="Pit-Stop Cyber Mods">
+          <section class="panel-card">
+            <div class="panel-k">PIT-STOP CYBER MODS</div>
+            <div id="mod-list" class="mod-list">
+              <div class="mod-empty">Clear a circuit to draft stackable Cyber Tuning Mods.</div>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-k">HOW TO DRIFT</div>
+            <ul class="tips-list">
+              <li><strong>Hold Screen / Space</strong> to swing right; <strong>Release</strong> to snap left.</li>
+              <li>Clip glowing <strong>Apex Rings</strong> for exit turbo &amp; +18% Overdrive.</li>
+              <li>Take narrow <strong>Gold Express Forks</strong> for 2x coins &amp; Nitro Cells.</li>
+              <li>Hit <strong>Jump Ramps</strong> straight to soar over skyway gaps!</li>
+              <li><strong>Bosses on 4, 8 &amp; 10:</strong> Draft their slipstream &amp; shatter shields with Overdrive!</li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- GEC v1.1 Splash Screen -->
+    <div id="splash-screen" class="nd-overlay">
+      <div class="nd-card splash-card">
+        <div class="nd-emblem">🏎️</div>
+        <div class="nd-kicker">SYNTHWAVE APEX RACER · KAPLAY</div>
+        <h2 class="nd-hero-title">NEON DRIFT</h2>
+        <p class="nd-hero-sub">
+          10 elevated cyber skyways · Boss Rivals on Circuits 4, 8 &amp; 10 · PB Ghost Replay · Pit-Stop Tuning Draft
+        </p>
+        <button type="button" id="btn-splash-continue" class="nd-btn nd-btn-primary nd-cta">
+          IGNITE ENGINE →
+        </button>
+      </div>
+    </div>
+
+    <!-- GEC v1.1 Home Hub -->
+    <div id="home-screen" class="nd-overlay" hidden>
+      <div class="nd-card home-card">
+        <div class="home-top">
+          <div>
+            <div class="nd-kicker">CYBER SKYWAY CHAMPIONSHIP</div>
+            <h2 class="nd-hero-title">NEON DRIFT</h2>
+          </div>
+          <div class="meta-pills">
+            <div class="meta-box">
+              <span>COINS</span>
+              <strong id="home-coins">0</strong>
+            </div>
+            <div class="meta-box">
+              <span>STARS</span>
+              <strong id="home-stars">0 / 30</strong>
+            </div>
+            <div class="meta-box">
+              <span>BEST</span>
+              <strong id="home-best">0</strong>
+            </div>
+          </div>
+        </div>
+        <p class="nd-hero-sub">
+          Hold to drift right, release to snap left. Chain Perfect Apexes, ride Gold Express Forks, jump skyway gaps, and take down <strong>Viper-04</strong>, <strong>Twin-Drift Phantoms</strong>, and <strong>APEX SHOGUN GT</strong>!
+        </p>
+        <div class="home-actions">
+          <button type="button" id="btn-play-primary" class="nd-btn nd-btn-primary nd-cta">
+            ▶ RACE CIRCUIT 1
+          </button>
+          <button type="button" id="btn-open-circuits" class="nd-btn nd-btn-ghost">
+            🏁 10 Circuits
+          </button>
+          <button type="button" id="btn-open-daily" class="nd-btn nd-btn-overdrive">
+            🎁 Daily Bonus
+          </button>
+          <button type="button" id="btn-home-settings" class="nd-btn nd-btn-ghost">
+            ⚙ Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10-Circuit Select Modal -->
+    <div id="circuit-modal" class="nd-overlay" hidden>
+      <div class="nd-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <div class="nd-kicker">SELECT CIRCUIT · BOSSES ON 4, 8 &amp; 10</div>
+            <h3 class="modal-title">10 Skyway Circuits</h3>
+          </div>
+          <button type="button" id="btn-close-circuits" class="nd-btn nd-btn-ghost">✕ Close</button>
+        </div>
+        <div id="circuit-grid" class="nd-circuit-grid"></div>
+      </div>
+    </div>
+
+    <!-- UTC Daily Reward Modal -->
+    <div id="daily-modal" class="nd-overlay" hidden>
+      <div class="nd-card modal-mid">
+        <div class="modal-head">
+          <div>
+            <div class="nd-kicker">UTC DAILY PIT CREW DROP</div>
+            <h3 class="modal-title">Daily Drift Bonus</h3>
+          </div>
+          <button type="button" id="btn-close-daily" class="nd-btn nd-btn-ghost">✕ Close</button>
+        </div>
+        <p id="daily-status" class="nd-hero-sub">Claim your daily coin cache to boost your garage record.</p>
+        <div id="daily-track" class="daily-track"></div>
+        <button type="button" id="btn-claim-daily" class="nd-btn nd-btn-overdrive nd-cta">
+          🎁 CLAIM DAILY REWARD
+        </button>
+      </div>
+    </div>
+
+    <!-- Pit-Stop Cyber Tuning Draft Modal -->
+    <div id="mod-modal" class="nd-overlay" hidden>
+      <div class="nd-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <div class="nd-kicker">PIT-STOP TUNING DRAFT</div>
+            <h3 id="mod-modal-title" class="modal-title">Install 1 Cyber Mod for Next Circuit</h3>
+          </div>
+        </div>
+        <div id="mod-choices" class="mod-choices"></div>
+      </div>
+    </div>
+  </body>
+</html>

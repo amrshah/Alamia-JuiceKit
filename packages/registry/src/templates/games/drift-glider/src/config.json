@@ -1,0 +1,9 @@
+{
+  "theme": "nordic",
+  "audioPack": "casual",
+  "inputProfile": "direct-touch",
+  "glideSpeed": 240,
+  "windForce": 70,
+  "lives": 3,
+  "pollenValue": 20
+}

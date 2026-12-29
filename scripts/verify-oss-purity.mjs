@@ -39,6 +39,17 @@ const PRO_CLASSES = [
   'PortalStorageAdapter',
 ];
 
+const PRO_TEMPLATE_SLUGS = [
+  'economy-rewards',
+  'platformer',
+  'arcade-shooter',
+  'idle-clicker',
+  'tower-defense',
+  'slingshot-climber',
+  'drift-racer',
+  'bullet-time-slasher',
+];
+
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
 const BINARY_EXTS = new Set([
   'png',
@@ -60,6 +71,7 @@ const targetRoot = resolve(
 );
 
 const proSlugSet = new Set(PRO_SLUGS);
+const proTemplateSlugSet = new Set(PRO_TEMPLATE_SLUGS);
 const proClassRe = new RegExp(`\\bexport\\s+class\\s+(${PRO_CLASSES.join('|')})\\b`);
 const secretRe = /jk_live_[0-9a-f]{8,}/g;
 
@@ -87,6 +99,12 @@ function walk(dir) {
       ) {
         violations.push(`Pro registry component directory leaked: ${rel}`);
       }
+      if (
+        /^packages\/registry\/src\/templates\/[^/]+\/[^/]+$/.test(rel) &&
+        proTemplateSlugSet.has(entry.name)
+      ) {
+        violations.push(`Pro template directory leaked: ${rel}`);
+      }
       walk(full);
       continue;
     }
@@ -100,7 +118,10 @@ function walk(dir) {
     }
 
     // Pro compiled JSON guard
-    if (/^packages\/registry\/dist\/pro\/.+\.json$/.test(rel)) {
+    if (
+      /^packages\/registry\/dist\/pro\/.+\.json$/.test(rel) ||
+      /^packages\/registry\/dist\/templates\/pro\/.+\.json$/.test(rel)
+    ) {
       violations.push(`Pro compiled registry JSON leaked: ${rel}`);
     }
 

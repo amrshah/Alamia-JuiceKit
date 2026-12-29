@@ -1,0 +1,11 @@
+{
+  "theme": "cyber",
+  "audioPack": "arcade",
+  "inputProfile": "direct-touch",
+  "lanes": 3,
+  "baseScrollSpeed": 280,
+  "lives": 3,
+  "coinValue": 15,
+  "shieldDurationSec": 6,
+  "magnetDurationSec": 7
+}

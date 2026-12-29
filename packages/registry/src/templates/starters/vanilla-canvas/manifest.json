@@ -1,0 +1,58 @@
+{
+  "id": "vanilla-canvas",
+  "name": "Vanilla Canvas 2D Starter",
+  "kind": "starter",
+  "category": "starter",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Zero-dependency HiDPI Canvas 2D starter with GEC v1.1 mountArcadeShell, docked HUD, JSON stages, and pointer input.",
+  "engines": ["vanilla"],
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth",
+    "score-combo-hud",
+    "health-stamina-bar",
+    "pause-overlay",
+    "settings-drawer",
+    "victory-modal"
+  ],
+  "templateDependencies": ["stage-progression"],
+  "npmDependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0"
+  },
+  "configParams": [
+    {
+      "key": "theme",
+      "type": "enum",
+      "default": "sunset",
+      "options": ["cyber", "clay", "scifi", "tabletop", "vapor", "nordic", "sunset", "acid"],
+      "description": "Initial JuiceKit theme preset."
+    },
+    {
+      "key": "audioPack",
+      "type": "enum",
+      "default": "casual",
+      "options": ["arcade", "casual", "scifi", "tabletop"],
+      "description": "Procedural Web Audio pack."
+    },
+    {
+      "key": "playerRadius",
+      "type": "number",
+      "default": 24,
+      "min": 10,
+      "max": 60,
+      "description": "Rendered player avatar radius in CSS pixels."
+    }
+  ],
+  "aiInstructions": "Best for single-HTML playable ads and ultra-lightweight arcade loops. Edit src/config.json and src/stages.json, then replace draw/update inside src/main.ts.",
+  "files": [
+    { "path": "package.json", "type": "json" },
+    { "path": "index.html", "type": "html" },
+    { "path": "experience-contract.json", "type": "json" },
+    { "path": "src/config.json", "type": "json" },
+    { "path": "src/stages.json", "type": "json" },
+    { "path": "src/main.ts", "type": "script" },
+    { "path": "AI_GUIDE.md", "type": "markdown" }
+  ]
+}

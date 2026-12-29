@@ -1,0 +1,62 @@
+{
+  "id": "drift-glider",
+  "name": "Drift Glider (KAPLAY)",
+  "kind": "game",
+  "category": "arcade",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Botanical solar glider with dynamic sunbeam charge columns, wind currents, Solar Burst dash, and pollen pickups with escalating chimes.",
+  "engines": ["kaplay"],
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth",
+    "score-combo-hud",
+    "health-stamina-bar",
+    "pause-overlay",
+    "settings-drawer",
+    "victory-modal",
+    "touch-gesture-pad"
+  ],
+  "templateDependencies": ["stage-progression", "difficulty-curve", "collectibles-powerups"],
+  "npmDependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-kaplay": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "kaplay": "^3001.0.19"
+  },
+  "configParams": [
+    {
+      "key": "theme",
+      "type": "enum",
+      "default": "nordic",
+      "options": ["cyber", "clay", "scifi", "tabletop", "vapor", "nordic", "sunset", "acid"],
+      "description": "Visual theme preset."
+    },
+    {
+      "key": "glideSpeed",
+      "type": "number",
+      "default": 240,
+      "min": 140,
+      "max": 420,
+      "description": "Base horizontal glider speed (px/s)."
+    },
+    {
+      "key": "windForce",
+      "type": "number",
+      "default": 70,
+      "min": 10,
+      "max": 180,
+      "description": "Crosswind drift strength."
+    }
+  ],
+  "aiInstructions": "Adjust glideSpeed, windForce, and pollenValue in src/config.json. Grove stages live in src/stages.json. Add Monarch boss hazards and blessing drafts in src/main.ts.",
+  "files": [
+    { "path": "package.json", "type": "json" },
+    { "path": "index.html", "type": "html" },
+    { "path": "experience-contract.json", "type": "json" },
+    { "path": "src/config.json", "type": "json" },
+    { "path": "src/stages.json", "type": "json" },
+    { "path": "src/main.ts", "type": "script" },
+    { "path": "AI_GUIDE.md", "type": "markdown" }
+  ]
+}

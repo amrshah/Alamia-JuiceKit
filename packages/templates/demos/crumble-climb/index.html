@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#14090c" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23180b10'/%3E%3Cpath d='M12 52L32 12L52 52Z' fill='%23ea580c' stroke='%23fde047' stroke-width='2.5'/%3E%3Cpath d='M24 38L32 22L40 38Z' fill='%23fef08a'/%3E%3C/svg%3E"
+    />
+    <title>Crumble Climb — Volcanic Rising Lava Spire Climber</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-CGSxSrGY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bv6KXYrA.css">
+  </head>
+  <body data-jk-theme="cyber">
+    <div id="cc-shell">
+      <header class="top-bar">
+        <div id="hud-slot" class="hud-slot"></div>
+        <div class="bar-controls">
+          <div class="stage-meta">
+            <span id="stage-badge" class="stage-badge">SPIRE 1 / 15</span>
+            <h1 id="stage-title" class="stage-title">Ember Foothills</h1>
+          </div>
+          <div class="bar-actions">
+            <button type="button" id="btn-home" class="cc-btn cc-btn-ghost" aria-label="Home">
+              ⌂ Home
+            </button>
+            <button type="button" id="btn-settings" class="cc-btn cc-btn-ghost" aria-label="Settings">
+              ⚙ Settings
+            </button>
+            <button type="button" id="btn-pause" class="cc-btn cc-btn-primary" aria-label="Pause">
+              ⏸ Pause
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="mobile-telemetry" class="mobile-telemetry" aria-label="Live spire telemetry">
+        <div class="mob-stat">
+          <span class="mob-k">CLIMB</span>
+          <span id="mob-alt" class="mob-v">0%</span>
+        </div>
+        <div class="mob-stat">
+          <span class="mob-k">CHAIN</span>
+          <span id="mob-chain" class="mob-v">x1</span>
+        </div>
+        <div class="mob-stat">
+          <span class="mob-k">LAVA</span>
+          <span id="mob-lava" class="mob-v">SAFE</span>
+        </div>
+        <button type="button" id="mob-jet" class="cc-btn cc-btn-ember mob-skill">
+          🚀 JET <span id="mob-jet-pct">100%</span>
+        </button>
+        <button type="button" id="mob-cryo" class="cc-btn cc-btn-cryo mob-skill">
+          ❄️ CRYO
+        </button>
+      </div>
+
+      <main class="play-layout">
+        <aside class="side-panel left-panel" aria-label="Climb Telemetry">
+          <section class="panel-card">
+            <div class="panel-k">VOLCANIC TELEMETRY</div>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <span class="stat-k">ALTITUDE</span>
+                <strong id="side-alt" class="stat-v">0%</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">CRUMBLE CHAIN</span>
+                <strong id="side-chain" class="stat-v accent">x1</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">LAVA GAP</span>
+                <strong id="side-lava" class="stat-v">180m</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">PB TIME</span>
+                <strong id="side-pb" class="stat-v">--.-s</strong>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div id="side-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </section>
+
+          <section id="boss-panel" class="panel-card boss-card" hidden>
+            <div class="panel-k danger">CALDERA BOSS GUARDIAN</div>
+            <div id="boss-name" class="boss-name">PYRO DRILLER MK-III</div>
+            <div id="boss-sub" class="boss-sub">Jet-dash or stomp exposed cooling core!</div>
+            <div id="boss-shields" class="boss-shields"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-k">CLIMBER GEAR</div>
+            <div class="jet-bar-label">
+              <span>JET UP-DASH</span>
+              <strong id="side-jet-pct">100%</strong>
+            </div>
+            <div class="jet-bar">
+              <div id="side-jet-fill" class="jet-fill" style="width: 100%"></div>
+            </div>
+            <div class="skill-stack">
+              <button type="button" id="btn-jet" class="cc-btn cc-btn-ember">
+                🚀 JET UP-DASH (Shift / E)
+              </button>
+              <button type="button" id="btn-cryo" class="cc-btn cc-btn-cryo">
+                ❄️ CRYO FREEZE (Q)
+              </button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="stage-center">
+          <div id="stage-wrap" class="stage-wrap">
+            <canvas id="game-canvas" tabindex="0" aria-label="Crumble Climb Volcanic Spire Arena"></canvas>
+            <div id="juice-overlay" aria-hidden="true"></div>
+            <div id="xray-layer" class="cc-xray-layer" hidden></div>
+          </div>
+
+          <div id="cc-touch-bar" class="cc-touch-bar" hidden aria-label="On-screen climb controls">
+            <button type="button" id="btn-touch-left" class="cc-btn cc-btn-ghost touch-sm">
+              ◀ LEFT
+            </button>
+            <button type="button" id="btn-touch-right" class="cc-btn cc-btn-ghost touch-sm">
+              RIGHT ▶
+            </button>
+            <button type="button" id="btn-touch-jet" class="cc-btn cc-btn-ember touch-sm">
+              🚀 JET
+            </button>
+            <button type="button" id="btn-touch-cryo" class="cc-btn cc-btn-cryo touch-sm">
+              ❄️ CRYO
+            </button>
+          </div>
+        </section>
+
+        <aside class="side-panel right-panel" aria-label="Forge Perks">
+          <section class="panel-card">
+            <div class="panel-k">FORGE PERKS</div>
+            <div id="perk-list" class="perk-list">
+              <div class="perk-empty">Clear a volcanic spire to draft stackable Forge Perks.</div>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-k">HOW TO CLIMB</div>
+            <ul class="tips-list">
+              <li><strong>Drag / Touch Left-Right</strong> or <strong>A / D / Arrows</strong> to steer — you auto-bounce off ledges!</li>
+              <li>Hop off <strong>Cracked Obsidian</strong> rapidly to build <strong>Crumble Chain (x8)</strong>!</li>
+              <li>Trigger <strong>Jet Up-Dash (Shift/E)</strong> to rocket upward &amp; shatter boss cores!</li>
+              <li>Activate <strong>Cryo Freeze (Q)</strong> or grab blue crystals to freeze rising lava!</li>
+              <li><strong>Bosses on 3, 6, 9, 12 &amp; 15:</strong> Outclimb magma &amp; smash every caldera titan!</li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- GEC v1.1 Splash Screen -->
+    <div id="splash-screen" class="cc-overlay">
+      <div class="cc-card splash-card">
+        <div class="cc-emblem">🌋</div>
+        <div class="cc-kicker">RISING LAVA SPIRE JUMPER · KAPLAY</div>
+        <h2 class="cc-hero-title">CRUMBLE CLIMB</h2>
+        <p class="cc-hero-sub">
+          15 Volcanic Spires · 5 Caldera Bosses (Stages 3, 6, 9, 12 &amp; 15) · PB Climb Ghost · Forge Perk Draft
+        </p>
+        <button type="button" id="btn-splash-continue" class="cc-btn cc-btn-primary cc-cta">
+          START ASCENT →
+        </button>
+      </div>
+    </div>
+
+    <!-- GEC v1.1 Home Hub -->
+    <div id="home-screen" class="cc-overlay" hidden>
+      <div class="cc-card home-card">
+        <div class="home-top">
+          <div>
+            <div class="cc-kicker">VOLCANIC SPIRE EXPEDITION</div>
+            <h2 class="cc-hero-title">CRUMBLE CLIMB</h2>
+          </div>
+          <div class="meta-pills">
+            <div class="meta-box">
+              <span>SHARDS</span>
+              <strong id="home-coins">0</strong>
+            </div>
+            <div class="meta-box">
+              <span>STARS</span>
+              <strong id="home-stars">0 / 45</strong>
+            </div>
+            <div class="meta-box">
+              <span>BEST</span>
+              <strong id="home-best">0</strong>
+            </div>
+          </div>
+        </div>
+        <p class="cc-hero-sub">
+          Outrun the molten tide across shattering obsidian ledges, chain magma geysers, race your PB Climb Ghost, and defeat all 5 bosses up to <strong>Caldera Overlord Ignis</strong> on Spire 15.
+        </p>
+        <div class="home-actions">
+          <button type="button" id="btn-play-primary" class="cc-btn cc-btn-primary cc-cta">
+            ▶ CLIMB SPIRE 1
+          </button>
+          <button type="button" id="btn-open-stages" class="cc-btn cc-btn-ghost">
+            🌋 15 Spires
+          </button>
+          <button type="button" id="btn-open-daily" class="cc-btn cc-btn-ember">
+            🎁 Daily Cache
+          </button>
+          <button type="button" id="btn-home-settings" class="cc-btn cc-btn-ghost">
+            ⚙ Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15-Spire Select Modal -->
+    <div id="stage-modal" class="cc-overlay" hidden>
+      <div class="cc-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <div class="cc-kicker">SELECT SPIRE · BOSSES ON 3, 6, 9, 12 &amp; 15</div>
+            <h3 class="modal-title">15 Volcanic Spires</h3>
+          </div>
+          <button type="button" id="btn-close-stages" class="cc-btn cc-btn-ghost">✕ Close</button>
+        </div>
+        <div id="stage-grid" class="cc-stage-grid"></div>
+      </div>
+    </div>
+
+    <!-- UTC Daily Reward Modal -->
+    <div id="daily-modal" class="cc-overlay" hidden>
+      <div class="cc-card modal-mid">
+        <div class="modal-head">
+          <div>
+            <div class="cc-kicker">UTC EMBER CACHE</div>
+            <h3 class="modal-title">Daily Shards</h3>
+          </div>
+          <button type="button" id="btn-close-daily" class="cc-btn cc-btn-ghost">✕ Close</button>
+        </div>
+        <p id="daily-status" class="cc-hero-sub">Claim your daily shard stash to boost your climber record.</p>
+        <div id="daily-track" class="daily-track"></div>
+        <button type="button" id="btn-claim-daily" class="cc-btn cc-btn-ember cc-cta">
+          🎁 CLAIM DAILY SHARDS
+        </button>
+      </div>
+    </div>
+
+    <!-- Climber Forge Draft Modal -->
+    <div id="perk-modal" class="cc-overlay" hidden>
+      <div class="cc-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <div class="cc-kicker">CLIMBER FORGE DRAFT</div>
+            <h3 id="perk-modal-title" class="modal-title">Choose 1 Forge Perk for Next Spire</h3>
+          </div>
+        </div>
+        <div id="perk-choices" class="perk-choices"></div>
+      </div>
+    </div>
+  </body>
+</html>

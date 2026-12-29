@@ -117,6 +117,23 @@ export interface Vec2Like {
   y: number;
 }
 
+export type KaplayKeyName =
+  | 'left'
+  | 'right'
+  | 'up'
+  | 'down'
+  | 'space'
+  | 'shift'
+  | 'a'
+  | 'd'
+  | 'w'
+  | 's'
+  | 'e'
+  | 'j'
+  | 'k'
+  | 'x'
+  | 'z';
+
 export interface JuiceLike {
   hud: {
     score: {
@@ -130,7 +147,10 @@ export interface JuiceLike {
     };
   };
   audio: {
-    play(hook: string, opts?: { volume?: number; step?: number }): void;
+    play(
+      hook: string,
+      opts?: { volume?: number; step?: number; pitchStep?: number; throttle?: boolean }
+    ): void;
     setMuted?(muted: boolean): void;
   };
   fx: {
@@ -157,14 +177,14 @@ export interface KaplayContextLike {
   canvas: HTMLCanvasElement;
   dt(): number;
   shake(intensity?: number): void;
-  add(comps: unknown[]): unknown;
+  add(comps: never[]): unknown;
   pos(x: number, y: number): unknown;
   circle(radius: number): unknown;
   color(r: number, g: number, b: number): unknown;
   opacity(value: number): unknown;
   z(layer: number): unknown;
-  isKeyDown?(key: string): boolean;
-  isKeyPressed?(key: string): boolean;
+  isKeyDown?(key: KaplayKeyName): boolean;
+  isKeyPressed?(key: KaplayKeyName): boolean;
 }
 
 export interface KaplayBurstOptions {
@@ -202,8 +222,12 @@ export interface KaplayJuiceApi {
   score(
     points: number,
     worldPos?: Vec2Like,
-    opts?: { crit?: boolean; coins?: number; hook?: string }
+    opts?: { crit?: boolean; coins?: number; hook?: string; pitchStep?: number }
   ): number;
+  sfx(
+    hook: string,
+    opts?: { volume?: number; step?: number; pitchStep?: number; throttle?: boolean }
+  ): void;
   hp(current: number, max?: number): void;
   getHp(): { current: number; max: number };
   damage(
@@ -362,7 +386,7 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
         let px = worldPos.x;
         let py = worldPos.y;
 
-        k.add([
+        (k.add as (comps: unknown[]) => unknown)([
           k.pos(px, py),
           k.circle(baseSize * (0.75 + Math.random() * 0.6)),
           k.color(r, g, b),
@@ -386,10 +410,18 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
       }
     };
 
+    const sfx = (
+      hook: string,
+      sOpts?: { volume?: number; step?: number; pitchStep?: number; throttle?: boolean }
+    ): void => {
+      if (sOpts) juice.audio.play(hook, sOpts);
+      else juice.audio.play(hook);
+    };
+
     const score = (
       points: number,
       worldPos?: Vec2Like,
-      sOpts?: { crit?: boolean; coins?: number; hook?: string }
+      sOpts?: { crit?: boolean; coins?: number; hook?: string; pitchStep?: number }
     ): number => {
       const screen = worldPos ? toScreen(worldPos) : undefined;
       const total = juice.hud.score.add(points, {
@@ -399,12 +431,13 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
       if (sOpts?.coins && sOpts.coins > 0 && screen) {
         juice.fx.flyCoins(screen.x, screen.y, sOpts.coins);
       }
+      const audioOpts = sOpts?.pitchStep !== undefined ? { pitchStep: sOpts.pitchStep } : undefined;
       if (sOpts?.hook) {
-        juice.audio.play(sOpts.hook);
+        sfx(sOpts.hook, audioOpts);
       } else if (sOpts?.crit) {
-        juice.audio.play('crit');
+        sfx('crit', audioOpts);
       } else if (sOpts?.coins) {
-        juice.audio.play('coin');
+        sfx('coin', audioOpts);
       }
       return total;
     };
@@ -447,9 +480,9 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
       else flow?.resume?.();
     };
 
-    const readKeyDown = (keys: string[]): boolean =>
+    const readKeyDown = (keys: KaplayKeyName[]): boolean =>
       keys.some((key) => windowKeysDown.has(key) || Boolean(k.isKeyDown?.(key)));
-    const readKeyPressed = (keys: string[]): boolean =>
+    const readKeyPressed = (keys: KaplayKeyName[]): boolean =>
       keys.some((key) => windowKeysPressed.has(key) || Boolean(k.isKeyPressed?.(key)));
 
     const input = (): KaplayInputSnapshot => {
@@ -543,6 +576,7 @@ export function createKaplayJuicePlugin(opts: KaplayJuicePluginOptions) {
     const api: KaplayJuiceApi = {
       toScreen,
       score,
+      sfx,
       hp,
       getHp: () => ({ current: currentHp, max: maxHp }),
       damage,

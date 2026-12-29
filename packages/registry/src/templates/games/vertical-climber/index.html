@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Vertical Climber — JuiceKit Template</title>
+    <link rel="stylesheet" href="https://juicekit.gamepad.win/kit/tokens.css" />
+    <link rel="stylesheet" href="https://juicekit.gamepad.win/kit/juicekit-ui.css" />
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #070a14; touch-action: none; user-select: none; }
+      .jk-shell { display: flex; flex-direction: column; width: 100%; height: 100dvh; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
+      #jk-hud-slot { flex: 0 0 auto; min-height: 44px; z-index: 100; }
+      #jk-stage { position: relative; flex: 1 1 auto; min-height: 0; }
+      #game { width: 100%; height: 100%; display: block; touch-action: none; }
+      #juice-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 720; }
+    </style>
+    <script src="https://juicekit.gamepad.win/kit/juicekit.min.js"></script>
+    <script src="https://juicekit.gamepad.win/kit/juicekit-ui.min.js"></script>
+  </head>
+  <body>
+    <div class="jk-shell">
+      <div id="jk-hud-slot"></div>
+      <div id="jk-stage"><canvas id="game" aria-label="Vertical Climber canvas"></canvas></div>
+    </div>
+    <div id="juice-overlay"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

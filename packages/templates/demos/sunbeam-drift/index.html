@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1f19" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d241c'/%3E%3Ccircle cx='32' cy='32' r='22' stroke='%2314b8a6' stroke-width='3.5' fill='none'/%3E%3Cpath d='M32 12L42 32L32 52L22 32Z' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23fef3c7'/%3E%3C/svg%3E"
+    />
+    <title>Sunbeam Drift — Botanical Solar Grove Glider</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-_eiiy6b3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BZIHY77C.css">
+  </head>
+  <body data-jk-theme="nordic">
+    <div id="sd-shell">
+      <header class="top-bar">
+        <div id="hud-slot" class="hud-slot"></div>
+        <div class="bar-controls">
+          <div class="stage-meta">
+            <span id="stage-badge" class="stage-badge">GROVE 1 / 15</span>
+            <h1 id="stage-title" class="stage-title">Morning Glade</h1>
+          </div>
+          <div class="bar-actions">
+            <button type="button" id="btn-home" class="sd-btn sd-btn-ghost" aria-label="Home">
+              ⌂ Home
+            </button>
+            <button type="button" id="btn-settings" class="sd-btn sd-btn-ghost" aria-label="Settings">
+              ⚙ Settings
+            </button>
+            <button type="button" id="btn-pause" class="sd-btn sd-btn-primary" aria-label="Pause">
+              ⏸ Pause
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="mobile-telemetry" class="mobile-telemetry" aria-label="Live grove telemetry">
+        <div class="mob-stat">
+          <span class="mob-k">POLLEN</span>
+          <span id="mob-goal" class="mob-v">0%</span>
+        </div>
+        <div class="mob-stat">
+          <span class="mob-k">AURA</span>
+          <span id="mob-aura" class="mob-v">x1</span>
+        </div>
+        <div class="mob-stat">
+          <span class="mob-k">SOLAR</span>
+          <span id="mob-solar" class="mob-v">100%</span>
+        </div>
+        <button type="button" id="mob-dash" class="sd-btn sd-btn-amber mob-skill">
+          ☀️ BURST
+        </button>
+        <button type="button" id="mob-nova" class="sd-btn sd-btn-teal mob-skill">
+          🌸 NOVA
+        </button>
+      </div>
+
+      <main class="play-layout">
+        <aside class="side-panel left-panel" aria-label="Grove Telemetry">
+          <section class="panel-card">
+            <div class="panel-k">GROVE HARVEST</div>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <span class="stat-k">BLOOM GOAL</span>
+                <strong id="side-goal" class="stat-v">0%</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">SOLAR AURA</span>
+                <strong id="side-aura" class="stat-v accent">x1</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">IN SUNBEAM</span>
+                <strong id="side-beam" class="stat-v">DRIFT</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">ORBS LEFT</span>
+                <strong id="side-left" class="stat-v">18</strong>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div id="side-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </section>
+
+          <section id="boss-panel" class="panel-card boss-card" hidden>
+            <div class="panel-k danger">GROVE BLIGHT MONARCH</div>
+            <div id="boss-name" class="boss-name">BRIAR BEETLE KING</div>
+            <div id="boss-sub" class="boss-sub">Charge in sunbeams &amp; Solar Burst through armor!</div>
+            <div id="boss-shields" class="boss-shields"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-k">SOLAR SKILLS</div>
+            <div class="solar-bar-label">
+              <span>RADIANT BLOOM NOVA</span>
+              <strong id="side-nova-pct">100%</strong>
+            </div>
+            <div class="solar-bar">
+              <div id="side-nova-fill" class="solar-fill" style="width: 100%"></div>
+            </div>
+            <div class="skill-stack">
+              <button type="button" id="btn-dash" class="sd-btn sd-btn-amber">
+                ☀️ SOLAR BURST DASH (Space / Click)
+              </button>
+              <button type="button" id="btn-nova" class="sd-btn sd-btn-teal">
+                🌸 RADIANT NOVA (E / Q)
+              </button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="stage-center">
+          <div id="stage-wrap" class="stage-wrap">
+            <canvas id="game-canvas" tabindex="0" aria-label="Sunbeam Drift Botanical Grove Arena"></canvas>
+            <div id="juice-overlay" aria-hidden="true"></div>
+            <div id="xray-layer" class="sd-xray-layer" hidden></div>
+          </div>
+
+          <div id="sd-touch-bar" class="sd-touch-bar" hidden aria-label="On-screen glide controls">
+            <button type="button" id="btn-touch-dash" class="sd-btn sd-btn-amber touch-big">
+              ☀️ SOLAR BURST DASH
+            </button>
+            <button type="button" id="btn-touch-nova" class="sd-btn sd-btn-teal touch-sm">
+              🌸 RADIANT NOVA
+            </button>
+          </div>
+        </section>
+
+        <aside class="side-panel right-panel" aria-label="Botanical Blessings">
+          <section class="panel-card">
+            <div class="panel-k">BOTANICAL BLESSINGS</div>
+            <div id="blessing-list" class="blessing-list">
+              <div class="blessing-empty">Purify a grove to draft stackable Botanical Blessings.</div>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-k">HOW TO DRIFT</div>
+            <ul class="tips-list">
+              <li><strong>Move Cursor / Drag Finger</strong> or use <strong>WASD / Arrows</strong> to glide freely in 360°.</li>
+              <li>Drift inside golden <strong>Sunbeam Shafts</strong> to supercharge <strong>Solar Aura (x6)</strong> &amp; Nova energy!</li>
+              <li>Tap <strong>Space / Click</strong> for an invulnerable <strong>Solar Burst Dash</strong> that shatters Thorn Wisps &amp; Bosses.</li>
+              <li>Unleash <strong>Radiant Nova (E/Q)</strong> to cleanse spores &amp; bloom nearby lotuses!</li>
+              <li><strong>Bosses on 3, 6, 9, 12 &amp; 15:</strong> Purify the grove monarchs up to <strong>Eclipse Sovereign</strong>!</li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- GEC v1.1 Splash Screen -->
+    <div id="splash-screen" class="sd-overlay">
+      <div class="sd-card splash-card">
+        <div class="sd-emblem">🌿</div>
+        <div class="sd-kicker">BOTANICAL SOLAR GLIDER · KAPLAY</div>
+        <h2 class="sd-hero-title">SUNBEAM DRIFT</h2>
+        <p class="sd-hero-sub">
+          15 Sunlit Groves · 5 Botanical Bosses (Stages 3, 6, 9, 12 &amp; 15) · Dynamic Sunbeam Shafts · Blessing Draft
+        </p>
+        <button type="button" id="btn-splash-continue" class="sd-btn sd-btn-primary sd-cta">
+          ENTER GROVE →
+        </button>
+      </div>
+    </div>
+
+    <!-- GEC v1.1 Home Hub -->
+    <div id="home-screen" class="sd-overlay" hidden>
+      <div class="sd-card home-card">
+        <div class="home-top">
+          <div>
+            <div class="sd-kicker">SOLAR CANOPY EXPEDITION</div>
+            <h2 class="sd-hero-title">SUNBEAM DRIFT</h2>
+          </div>
+          <div class="meta-pills">
+            <div class="meta-box">
+              <span>NECTAR</span>
+              <strong id="home-coins">0</strong>
+            </div>
+            <div class="meta-box">
+              <span>STARS</span>
+              <strong id="home-stars">0 / 45</strong>
+            </div>
+            <div class="meta-box">
+              <span>BEST</span>
+              <strong id="home-best">0</strong>
+            </div>
+          </div>
+        </div>
+        <p class="sd-hero-sub">
+          Ride drifting golden sunbeams, harvest radiant pollen lotuses, dash through briar wisps, and purify all 5 grove monarchs culminating in the <strong>Eclipse Sovereign</strong> on Grove 15.
+        </p>
+        <div class="home-actions">
+          <button type="button" id="btn-play-primary" class="sd-btn sd-btn-primary sd-cta">
+            ▶ GLIDE GROVE 1
+          </button>
+          <button type="button" id="btn-open-stages" class="sd-btn sd-btn-ghost">
+            🌿 15 Groves
+          </button>
+          <button type="button" id="btn-open-daily" class="sd-btn sd-btn-amber">
+            🎁 Daily Dew
+          </button>
+          <button type="button" id="btn-home-settings" class="sd-btn sd-btn-ghost">
+            ⚙ Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15-Grove Select Modal -->
+    <div id="stage-modal" class="sd-overlay" hidden>
+      <div class="sd-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <div class="sd-kicker">SELECT GROVE · BOSSES ON 3, 6, 9, 12 &amp; 15</div>
+            <h3 class="modal-title">15 Sunlit Groves</h3>
+          </div>
+          <button type="button" id="btn-close-stages" class="sd-btn sd-btn-ghost">✕ Close</button>
+        </div>
+        <div id="stage-grid" class="sd-stage-grid"></div>
+      </div>
+    </div>
+
+    <!-- UTC Daily Reward Modal -->
+    <div id="daily-modal" class="sd-overlay" hidden>
+      <div class="sd-card modal-mid">
+        <div class="modal-head">
+          <div>
+            <div class="sd-kicker">UTC MORNING DEW DROP</div>
+            <h3 class="modal-title">Daily Nectar</h3>
+          </div>
+          <button type="button" id="btn-close-daily" class="sd-btn sd-btn-ghost">✕ Close</button>
+        </div>
+        <p id="daily-status" class="sd-hero-sub">Claim your daily golden nectar to grow your sanctuary record.</p>
+        <div id="daily-track" class="daily-track"></div>
+        <button type="button" id="btn-claim-daily" class="sd-btn sd-btn-amber sd-cta">
+          🎁 CLAIM DAILY NECTAR
+        </button>
+      </div>
+    </div>
+
+    <!-- Botanical Blessing Draft Modal -->
+    <div id="blessing-modal" class="sd-overlay" hidden>
+      <div class="sd-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <div class="sd-kicker">SOLAR SANCTUARY DRAFT</div>
+            <h3 id="blessing-modal-title" class="modal-title">Choose 1 Blessing for Next Grove</h3>
+          </div>
+        </div>
+        <div id="blessing-choices" class="blessing-choices"></div>
+      </div>
+    </div>
+  </body>
+</html>

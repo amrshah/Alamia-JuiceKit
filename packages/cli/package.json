@@ -41,6 +41,7 @@
     "@alamiasoft/juicekit": "workspace:*",
     "@alamiasoft/juicekit-art": "workspace:*",
     "@alamiasoft/juicekit-qa": "workspace:*",
+    "@alamiasoft/juicekit-registry": "workspace:*",
     "@alamiasoft/juicekit-schema": "workspace:*"
   }
 }

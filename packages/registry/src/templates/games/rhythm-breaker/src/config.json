@@ -1,0 +1,8 @@
+{
+  "theme": "vapor",
+  "audioPack": "arcade",
+  "inputProfile": "direct-touch",
+  "bpm": 116,
+  "blockValue": 25,
+  "lives": 3
+}

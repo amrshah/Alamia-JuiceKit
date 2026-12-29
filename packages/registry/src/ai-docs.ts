@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { ComponentManifest, RegistryIndex } from '@alamiasoft/juicekit-schema';
+import type { ComponentManifest, RegistryIndex, TemplateIndex } from '@alamiasoft/juicekit-schema';
 
 export const LLMS_TXT_MAX_BYTES = 4096;
 
@@ -72,7 +72,8 @@ function extractComponentApi(manifest: ComponentManifest): {
 export function generateAiDocs(
   index: RegistryIndex,
   manifests: ComponentManifest[],
-  outDir: string
+  outDir: string,
+  templateIndex?: TemplateIndex
 ): GeneratedAiDocs {
   const dir = resolve(outDir);
   mkdirSync(dir, { recursive: true });
@@ -164,6 +165,30 @@ export function generateAiDocs(
       '',
     ].join('\n');
   });
+
+  const templateSections =
+    templateIndex && templateIndex.templates.length > 0
+      ? [
+          '',
+          '## Template Library (Starters, Systems & Complete Games)',
+          `Total Templates: ${templateIndex.templates.length} (${templateIndex.templates.filter((t) => t.tier === 'free').length} free, ${templateIndex.templates.filter((t) => t.tier === 'pro').length} pro)`,
+          '- CLI: `npx @alamiasoft/juicekit-cli template list [--kind starter|system|game] [--tier free|pro]`',
+          '- CLI Scaffold: `npx @alamiasoft/juicekit-cli template create <id> --name my-game --title "My Game" --theme cyber`',
+          '- MCP: `list_templates`, `get_template` (bundles `templateDependencies` automatically)',
+          '',
+          ...templateIndex.templates.map((t) =>
+            [
+              `### ${t.id} (\`${t.kind}\` · \`${t.category}\` · \`${t.tier}\` · v${t.version})`,
+              t.description,
+              `- Engines: ${t.engines.join(', ')}`,
+              `- UI Deps: ${t.registryDependencies.length ? t.registryDependencies.join(', ') : 'none'}`,
+              `- System Deps: ${t.templateDependencies.length ? t.templateDependencies.join(', ') : 'none'}`,
+              `- AI Guide: ${t.aiInstructions}`,
+              '',
+            ].join('\n')
+          ),
+        ]
+      : [];
 
   const llmsFull = [
     '# JuiceKit JS by AlamiaSoft — Full Machine-Readable Catalog',
@@ -279,6 +304,7 @@ export function generateAiDocs(
     '## Components',
     '',
     ...fullSections,
+    ...templateSections,
   ].join('\n');
 
   const skillMd = [
@@ -321,6 +347,7 @@ export function generateAiDocs(
     '- Core & QA: `npm install @alamiasoft/juicekit` + `npm install -D @alamiasoft/juicekit-qa`',
     '- Thin Engine Adapters (zero core lock-in): `@alamiasoft/juicekit-kaplay` (`createKaplayJuicePlugin`), `@alamiasoft/juicekit-phaser` (`attachJuiceToPhaserScene`), `@alamiasoft/juicekit-three` (`attachJuiceToThree`)',
     '- Editable CLI Starters: `npx @alamiasoft/juicekit-cli create --starter arcade-canvas|platformer-kaplay|phaser-scene|three-arena`',
+    '- Template Library: `npx @alamiasoft/juicekit-cli template list [--kind starter|system|game]` | `npx @alamiasoft/juicekit-cli template create <id> --name my-game` | MCP: `list_templates`, `get_template`',
     '- Export & Verify: `npx @alamiasoft/juicekit-cli export --target pwa|poki|crazygames|android-twa|gamepad-win` | `verify --dir dist` | `audit <file-or-dir>`',
     "- `import { Juice, createJuiceKit, ThemeEngine, AudioEngine, JuiceBus, SafeStore, FONT_PACKS } from '@alamiasoft/juicekit';`",
     "- `import { ExperienceFlow, ProgressStore, ProceduralMusicLoop, createExperience } from '@alamiasoft/juicekit/gec';`",

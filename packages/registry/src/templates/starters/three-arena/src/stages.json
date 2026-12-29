@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Grid One", "targetScore": 160, "starThresholds": [80, 160, 280] },
+  { "id": 2, "name": "Neon Prism", "targetScore": 320, "starThresholds": [160, 320, 480] },
+  { "id": 3, "name": "Horizon Core", "targetScore": 480, "starThresholds": [240, 480, 720] }
+]

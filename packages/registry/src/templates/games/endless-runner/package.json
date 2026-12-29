@@ -1,0 +1,13 @@
+{
+  "name": "endless-runner",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-kaplay": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "kaplay": "^3001.0.19"
+  },
+  "devDependencies": { "typescript": "^5.7.0", "vite": "^6.0.0" }
+}

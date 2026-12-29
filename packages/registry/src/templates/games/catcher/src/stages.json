@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1,
+    "label": "Morning Harvest",
+    "breatherSec": 2,
+    "entries": [
+      { "kind": "gem", "count": 8, "intervalSec": 0.65 },
+      { "kind": "hazard", "count": 2, "intervalSec": 0.9 }
+    ]
+  },
+  {
+    "id": 2,
+    "label": "Golden Rush",
+    "breatherSec": 2,
+    "entries": [
+      { "kind": "gem", "count": 10, "intervalSec": 0.5 },
+      { "kind": "golden", "count": 3, "intervalSec": 0.6 },
+      { "kind": "hazard", "count": 4, "intervalSec": 0.7 }
+    ]
+  }
+]

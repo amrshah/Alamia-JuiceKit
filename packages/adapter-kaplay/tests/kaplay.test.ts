@@ -107,6 +107,12 @@ describe('@alamiasoft/juicekit-kaplay', () => {
     expect(inp.moveX).toBe(1);
     expect(inp.shootPressed).toBe(true);
 
+    api.sfx('coin', { pitchStep: 5 });
+    expect(juice.audio.play).toHaveBeenCalledWith('coin', { pitchStep: 5 });
+
+    api.score(50, { x: 100, y: 100 }, { hook: 'coin', pitchStep: 3 });
+    expect(juice.audio.play).toHaveBeenCalledWith('coin', { pitchStep: 3 });
+
     api.win({ score: 1200, stars: 3, coinsEarned: 80 });
     expect(flow.completeLevel).toHaveBeenCalledWith({
       won: true,

@@ -81,6 +81,9 @@ export class SettingsDrawer {
     ov.className = 'jui-modal-backdrop jui-interactive';
     const card = document.createElement('div');
     card.className = 'jui-modal-card jui-panel jui-settings-modal';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-label', 'Settings');
     const title = document.createElement('h2');
     title.textContent = 'SETTINGS';
     card.appendChild(title);

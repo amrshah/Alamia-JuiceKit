@@ -5,6 +5,7 @@ export type AudioChannel = 'master' | 'sfx' | 'music';
 export interface SfxOptions {
   step?: number;
   index?: number;
+  pitchStep?: number;
   volume?: number;
   throttle?: boolean;
 }
@@ -303,91 +304,97 @@ export class AudioEngine {
       this.tone(f1, f2, dur, g * v, d, w);
     const seq = (arr: number[], f2Mul: number, dur: number, g: number, gap: number): void =>
       arr.forEach((f, i) => t(f, f * f2Mul, dur, g, i * gap));
-    switch (hook) {
-      case 'click':
-        t(520, 180, 0.055);
-        break;
-      case 'hover':
-        t(860, 1120, 0.03, 0.05, 0, 'sine');
-        break;
-      case 'error':
-        t(150, 95, 0.18, 0.24, 0, 'sawtooth');
-        break;
-      case 'locked':
-        t(190, 120, 0.12, 0.18, 0, 'square');
-        break;
-      case 'unlock':
-        t(440, 880, 0.14, 0.18);
-        break;
-      case 'toast':
-        t(587, 880, 0.12, 0.16, 0, 'sine');
-        t(880, 1174, 0.16, 0.12, 0.06, 'sine');
-        break;
-      case 'typeBlip':
-        t(620 + Math.random() * 140, 560, 0.028, 0.07);
-        break;
-      case 'hit':
-        t(240, 90, 0.09, 0.22, 0, 'sawtooth');
-        break;
-      case 'crit':
-        t(680, 260, 0.12, 0.24);
-        t(1040, 1320, 0.1, 0.14, 0.02, 'triangle');
-        break;
-      case 'combo': {
-        const f = 440 * Math.pow(2, ((PENTA[clamp(step - 1, 0, 10)] ?? 0) - 9) / 12);
-        t(f, f * 1.02, 0.2, 0.2);
-        t(f * 2, f * 2, 0.12, 0.1, 0, 'sine');
-        break;
+    const prevPitch = this.config.pitchOffset;
+    if (opts?.pitchStep) this.config.pitchOffset += clamp(opts.pitchStep, -12, 24);
+    try {
+      switch (hook) {
+        case 'click':
+          t(520, 180, 0.055);
+          break;
+        case 'hover':
+          t(860, 1120, 0.03, 0.05, 0, 'sine');
+          break;
+        case 'error':
+          t(150, 95, 0.18, 0.24, 0, 'sawtooth');
+          break;
+        case 'locked':
+          t(190, 120, 0.12, 0.18, 0, 'square');
+          break;
+        case 'unlock':
+          t(440, 880, 0.14, 0.18);
+          break;
+        case 'toast':
+          t(587, 880, 0.12, 0.16, 0, 'sine');
+          t(880, 1174, 0.16, 0.12, 0.06, 'sine');
+          break;
+        case 'typeBlip':
+          t(620 + Math.random() * 140, 560, 0.028, 0.07);
+          break;
+        case 'hit':
+          t(240, 90, 0.09, 0.22, 0, 'sawtooth');
+          break;
+        case 'crit':
+          t(680, 260, 0.12, 0.24);
+          t(1040, 1320, 0.1, 0.14, 0.02, 'triangle');
+          break;
+        case 'combo': {
+          const f = 440 * Math.pow(2, ((PENTA[clamp(step - 1, 0, 10)] ?? 0) - 9) / 12);
+          t(f, f * 1.02, 0.2, 0.2);
+          t(f * 2, f * 2, 0.12, 0.1, 0, 'sine');
+          break;
+        }
+        case 'super':
+          seq([330, 440, 554, 659, 880], 1.06, 0.14, 0.16, 0.045);
+          break;
+        case 'laser':
+          t(1100, 220, 0.09, 0.14, 0, 'sawtooth');
+          break;
+        case 'emp':
+          t(420, 55, 0.36, 0.26, 0, 'sawtooth');
+          break;
+        case 'smash':
+          t(180, 45, 0.18, 0.26, 0, 'square');
+          break;
+        case 'dash':
+          t(360, 960, 0.11, 0.15, 0, 'triangle');
+          break;
+        case 'jump':
+          t(280, 560, 0.11, 0.16);
+          break;
+        case 'doubleJump':
+          t(420, 880, 0.12, 0.16);
+          break;
+        case 'coin':
+          t(988, 1319, 0.09, 0.16, 0, 'sine');
+          t(1319, 1568, 0.14, 0.14, 0.055, 'sine');
+          break;
+        case 'star': {
+          const base = ([587, 659, 784] as const)[Math.min(2, Math.max(0, idx))] ?? 587;
+          t(base, base, 0.2, 0.2);
+          t(base * 1.5, base * 1.5, 0.2, 0.12, 0.05, 'sine');
+          break;
+        }
+        case 'victory':
+          seq([523, 659, 784, 1046], 1, 0.22, 0.16, 0.095);
+          break;
+        case 'defeat':
+          seq([392, 349, 311, 261], 0.96, 0.24, 0.18, 0.13);
+          break;
+        case 'cardFlip':
+          t(720, 420, 0.05, 0.12, 0, 'triangle');
+          break;
+        case 'cardPick':
+          t(480, 760, 0.08, 0.15, 0, 'sine');
+          break;
+        case 'wheelTick':
+          t(920, 620, 0.025, 0.1, 0, 'triangle');
+          break;
+        case 'emote':
+          t(540, 780, 0.1, 0.15, 0, 'sine');
+          break;
       }
-      case 'super':
-        seq([330, 440, 554, 659, 880], 1.06, 0.14, 0.16, 0.045);
-        break;
-      case 'laser':
-        t(1100, 220, 0.09, 0.14, 0, 'sawtooth');
-        break;
-      case 'emp':
-        t(420, 55, 0.36, 0.26, 0, 'sawtooth');
-        break;
-      case 'smash':
-        t(180, 45, 0.18, 0.26, 0, 'square');
-        break;
-      case 'dash':
-        t(360, 960, 0.11, 0.15, 0, 'triangle');
-        break;
-      case 'jump':
-        t(280, 560, 0.11, 0.16);
-        break;
-      case 'doubleJump':
-        t(420, 880, 0.12, 0.16);
-        break;
-      case 'coin':
-        t(988, 1319, 0.09, 0.16, 0, 'sine');
-        t(1319, 1568, 0.14, 0.14, 0.055, 'sine');
-        break;
-      case 'star': {
-        const base = ([587, 659, 784] as const)[Math.min(2, Math.max(0, idx))] ?? 587;
-        t(base, base, 0.2, 0.2);
-        t(base * 1.5, base * 1.5, 0.2, 0.12, 0.05, 'sine');
-        break;
-      }
-      case 'victory':
-        seq([523, 659, 784, 1046], 1, 0.22, 0.16, 0.095);
-        break;
-      case 'defeat':
-        seq([392, 349, 311, 261], 0.96, 0.24, 0.18, 0.13);
-        break;
-      case 'cardFlip':
-        t(720, 420, 0.05, 0.12, 0, 'triangle');
-        break;
-      case 'cardPick':
-        t(480, 760, 0.08, 0.15, 0, 'sine');
-        break;
-      case 'wheelTick':
-        t(920, 620, 0.025, 0.1, 0, 'triangle');
-        break;
-      case 'emote':
-        t(540, 780, 0.1, 0.15, 0, 'sine');
-        break;
+    } finally {
+      this.config.pitchOffset = prevPitch;
     }
   }
 

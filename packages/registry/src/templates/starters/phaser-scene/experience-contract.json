@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "gameId": "phaser-scene",
+  "title": "Phaser 3 Scene Starter",
+  "profile": "arcade-meta",
+  "orientation": "any",
+  "totalLevels": 3,
+  "stages": {
+    "splash": { "enabled": true, "durationMs": 800 },
+    "home": { "enabled": true, "showContinue": true },
+    "dailyReward": { "enabled": false },
+    "levelSelect": { "enabled": true },
+    "preGame": { "enabled": false },
+    "pause": { "enabled": true },
+    "result": { "enabled": true },
+    "postGame": { "enabled": true }
+  },
+  "persistence": {
+    "storageKey": "jk_phaser-scene_v1"
+  }
+}

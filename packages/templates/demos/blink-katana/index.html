@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080c1a" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080c1a'/%3E%3Cpath d='M12 50L52 14' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M12 50L52 14' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>Blink Katana (KAPLAY) — JuiceKit Showcase</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-CvkpfQvy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BbEVTOnC.css">
+  </head>
+  <body>
+    <main id="game-shell" class="bk-shell">
+      <header class="bk-top-bar" aria-label="Game status and actions">
+        <div id="hud-slot" class="bk-hud-slot" aria-label="Score and ronin vitality"></div>
+        <div class="bk-top-subrow">
+          <div id="bk-stage-title" class="bk-stage-title">Stage 1 / 10 · Sakura Courtyard</div>
+          <div class="bk-hud-actions" aria-label="Game controls">
+            <button id="btn-home" class="bk-icon-btn jui-interactive" type="button" aria-label="Home menu">
+              ⌂
+            </button>
+            <button id="btn-settings" class="bk-icon-btn jui-interactive" type="button" aria-label="Settings">
+              ⚙
+            </button>
+            <button id="btn-pause" class="bk-icon-btn jui-interactive" type="button" aria-label="Pause">
+              ⏸
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section id="mobile-telemetry" class="bk-mobile-telemetry" aria-label="Live combat telemetry">
+        <div class="bk-tel-item">
+          <span class="bk-tel-label">Wave</span>
+          <strong id="bk-mob-wave" class="bk-tel-val">1/3</strong>
+        </div>
+        <div class="bk-tel-item">
+          <span class="bk-tel-label">Focus</span>
+          <strong id="bk-mob-focus" class="bk-tel-val">100%</strong>
+        </div>
+        <button id="btn-mob-flash" class="bk-skill-chip jui-interactive" type="button">
+          Flash <span id="bk-mob-flash-cd">Ready</span>
+        </button>
+        <button id="btn-mob-storm" class="bk-skill-chip bk-skill-storm jui-interactive" type="button" disabled>
+          Storm <span id="bk-mob-storm-pct">0%</span>
+        </button>
+      </section>
+
+      <div class="bk-stage-row">
+        <aside class="bk-side-panel bk-side-left" aria-label="Controls and combat skills">
+          <h2>Controls</h2>
+          <ul class="bk-controls-list">
+            <li><kbd>Hold &amp; Drag</kbd> Bullet-Time aim</li>
+            <li><kbd>Release</kbd> Blink-Slash / Z-Slash</li>
+            <li><kbd>WASD / Arrows</kbd> Footwork / aim</li>
+            <li><kbd>Space</kbd> Hold to aim &amp; slash</li>
+            <li><kbd>Q</kbd> Flash Step · <kbd>E</kbd> Storm Blade</li>
+          </ul>
+
+          <h2 class="bk-side-subhead">Ronin Skills</h2>
+          <div class="bk-skill-stack">
+            <button id="btn-flash" class="bk-skill-btn jui-interactive" type="button">
+              <span>Flash Step <kbd>Q</kbd></span>
+              <span id="bk-flash-status" class="bk-skill-state">Ready</span>
+            </button>
+            <div class="bk-storm-box">
+              <div class="bk-meter-track">
+                <div id="bk-storm-fill" class="bk-meter-fill bk-storm-fill"></div>
+              </div>
+              <button id="btn-storm" class="bk-skill-btn bk-skill-storm-btn jui-interactive" type="button" disabled>
+                <span>Iaijutsu Storm <kbd>E</kbd></span>
+                <span id="bk-storm-status" class="bk-skill-state">0%</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="bk-stage-frame">
+          <canvas
+            id="game-canvas"
+            tabindex="0"
+            aria-label="Blink Katana KAPLAY bullet-time drag-to-slash dojo canvas"
+          ></canvas>
+        </div>
+
+        <aside class="bk-side-panel bk-side-right" aria-label="Stage briefing and drafted katana perks">
+          <h2 id="bk-panel-stage">Sakura Courtyard</h2>
+          <p id="bk-stage-note" class="bk-stage-note">
+            Hold anywhere to enter Bullet-Time, align 3+ drones along your blade, and release to Blink-Slash.
+          </p>
+
+          <dl class="bk-stats-grid">
+            <div>
+              <dt>Wave</dt>
+              <dd id="bk-stat-wave">1 / 3</dd>
+            </div>
+            <div>
+              <dt>Best Chain</dt>
+              <dd id="bk-stat-chain">0×</dd>
+            </div>
+            <div>
+              <dt>Stage Score</dt>
+              <dd id="bk-stat-score">0</dd>
+            </div>
+            <div>
+              <dt>3★ Target</dt>
+              <dd id="bk-stat-goal">2,200</dd>
+            </div>
+          </dl>
+
+          <h2 class="bk-side-subhead">Katana Perks</h2>
+          <div id="bk-perk-list" class="bk-perk-list">
+            <span class="bk-perk-empty">Clear Stage 1 to draft your first Katana Perk.</span>
+          </div>
+
+          <div class="bk-meta-summary">
+            <span id="bk-meta-stars">0 / 30 ★</span>
+            <span aria-hidden="true">·</span>
+            <span id="bk-meta-coins">0 Coins</span>
+          </div>
+        </aside>
+      </div>
+
+      <div id="bk-touch-bar" class="bk-touch-bar" aria-label="Optional on-screen combat buttons" hidden>
+        <div class="bk-touch-group">
+          <button id="btn-pad-left" class="bk-pad-btn jui-interactive" type="button" aria-label="Aim left">
+            ◀
+          </button>
+          <button id="btn-pad-right" class="bk-pad-btn jui-interactive" type="button" aria-label="Aim right">
+            ▶
+          </button>
+        </div>
+        <div class="bk-touch-group">
+          <button id="btn-pad-slash" class="bk-pad-btn bk-pad-slash jui-interactive" type="button" aria-label="Hold to aim and slash">
+            ⚔
+          </button>
+          <button id="btn-pad-flash" class="bk-pad-btn bk-pad-flash jui-interactive" type="button" aria-label="Flash step">
+            ⚡
+          </button>
+        </div>
+      </div>
+
+      <!-- GEC v1.1 Executable Experience Shell -->
+      <div id="bk-splash" class="bk-screen-overlay" role="dialog" aria-modal="true" aria-label="Blink Katana launch screen">
+        <div class="bk-splash-card">
+          <div class="bk-emblem" aria-hidden="true">⚔</div>
+          <h1 class="bk-brand-title">Blink Katana</h1>
+          <p class="bk-brand-sub">10-Stage Bullet-Time Samurai · Bosses on Stages 4, 8 &amp; 10</p>
+          <button id="btn-splash-continue" class="bk-primary-btn jui-interactive" type="button">
+            Tap to Enter
+          </button>
+        </div>
+      </div>
+
+      <div id="bk-home" class="bk-screen-overlay" role="dialog" aria-modal="true" aria-label="Blink Katana home menu" hidden>
+        <div class="bk-home-card">
+          <div class="bk-home-header">
+            <h1 class="bk-brand-title">Blink Katana</h1>
+            <div class="bk-home-meta">
+              <span id="bk-home-stars">0 / 30 ★</span>
+              <span aria-hidden="true">·</span>
+              <span id="bk-home-coins">0 Coins</span>
+            </div>
+          </div>
+          <p class="bk-home-desc">
+            Hold to slow time, align multi-kill Z-Slashes off Mirror Pillars, reflect enemy plasma back for kills, and defeat the Shogun Bosses on Stages 4, 8, and 10.
+          </p>
+          <div class="bk-home-actions">
+            <button id="btn-play-primary" class="bk-primary-btn jui-interactive" type="button">
+              Play Stage 1
+            </button>
+            <div class="bk-home-secondary-row">
+              <button id="btn-open-levels" class="bk-secondary-btn jui-interactive" type="button">
+                Stages
+              </button>
+              <button id="btn-open-daily" class="bk-secondary-btn jui-interactive" type="button">
+                Daily Reward
+              </button>
+              <button id="btn-home-settings" class="bk-secondary-btn jui-interactive" type="button">
+                Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bk-level-modal" class="bk-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="bk-levels-heading" hidden>
+        <div class="bk-modal-sheet">
+          <div class="bk-modal-head">
+            <h2 id="bk-levels-heading">Select Dojo Stage</h2>
+            <button id="btn-close-levels" class="bk-icon-btn jui-interactive" type="button" aria-label="Close stage select">
+              ✕
+            </button>
+          </div>
+          <div id="bk-level-grid" class="bk-level-grid"></div>
+        </div>
+      </div>
+
+      <div id="bk-daily-modal" class="bk-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="bk-daily-heading" hidden>
+        <div class="bk-modal-sheet">
+          <div class="bk-modal-head">
+            <h2 id="bk-daily-heading">Daily Reward</h2>
+            <button id="btn-close-daily" class="bk-icon-btn jui-interactive" type="button" aria-label="Close daily reward">
+              ✕
+            </button>
+          </div>
+          <p id="bk-daily-status" class="bk-daily-status">Claim your UTC daily bonus coins.</p>
+          <div id="bk-daily-grid" class="bk-daily-grid"></div>
+          <button id="btn-claim-daily" class="bk-primary-btn jui-interactive" type="button">
+            Claim Today's Bonus
+          </button>
+        </div>
+      </div>
+
+      <div id="bk-perk-modal" class="bk-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="bk-perk-heading" hidden>
+        <div class="bk-modal-sheet">
+          <p class="bk-perk-kicker">Ronin Mastery</p>
+          <h2 id="bk-perk-heading">Draft 1 Katana Perk</h2>
+          <p class="bk-perk-sub">Perks stack and carry forward across all remaining stages.</p>
+          <div id="bk-perk-choices" class="bk-perk-choices"></div>
+        </div>
+      </div>
+
+      <div id="juice-overlay" aria-live="polite"></div>
+      <div id="bk-xray-layer" class="bk-xray-layer" hidden></div>
+    </main>
+  </body>
+</html>

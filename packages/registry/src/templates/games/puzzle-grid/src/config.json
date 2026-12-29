@@ -1,0 +1,9 @@
+{
+  "theme": "clay",
+  "audioPack": "casual",
+  "inputProfile": "direct-touch",
+  "rows": 6,
+  "cols": 6,
+  "tileTypes": 5,
+  "pointsPerTile": 20
+}

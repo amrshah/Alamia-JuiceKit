@@ -23,6 +23,7 @@ export interface ArcadeShellOptions {
   touchBarElement?: HTMLElement | null;
   playLabel?: string;
   settingsLabel?: string;
+  extraActions?: Array<{ id: string; label: string; onClick: () => void }>;
   audio?: { resume?(): void; play?(hook: string): void };
   onPlay?: (levelId: number) => void;
   onSettings?: () => void;
@@ -363,6 +364,20 @@ export function mountArcadeShell(opts: ArcadeShellOptions): ArcadeShellHandle {
       opts.onPlay?.(1);
     });
     actions.appendChild(playBtn);
+
+    for (const action of opts.extraActions ?? []) {
+      const extraBtn = document.createElement('button');
+      extraBtn.type = 'button';
+      extraBtn.className = 'jk-exp-btn';
+      extraBtn.setAttribute('data-gec-action', action.id);
+      extraBtn.textContent = action.label;
+      extraBtn.addEventListener('click', () => {
+        opts.audio?.resume?.();
+        opts.audio?.play?.('click');
+        action.onClick();
+      });
+      actions.appendChild(extraBtn);
+    }
 
     if (opts.onSettings) {
       const setBtn = document.createElement('button');

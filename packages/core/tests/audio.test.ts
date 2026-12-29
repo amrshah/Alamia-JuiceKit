@@ -199,4 +199,28 @@ describe('AudioEngine', () => {
     expect(peak).toBeLessThanOrEqual(0.85);
     audio.destroy();
   });
+
+  it('supports per-call pitchStep in semitones clamped to [-12, 24]', () => {
+    const mock = createMockContext('running');
+    const audio = new AudioEngine({ createContext: () => mock.ctx });
+
+    audio.play('coin', { pitchStep: 0, throttle: false });
+    const baseFreq = mock.setFreq.mock.calls[0]?.[0] as number;
+
+    audio.play('coin', { pitchStep: 12, throttle: false });
+    const upOctaveFreq = mock.setFreq.mock.calls[2]?.[0] as number;
+    expect(upOctaveFreq).toBeCloseTo(baseFreq * 2, 3);
+
+    // Clamped high at +24 semitones (4x frequency)
+    audio.play('coin', { pitchStep: 48, throttle: false });
+    const clampedHigh = mock.setFreq.mock.calls[4]?.[0] as number;
+    expect(clampedHigh).toBeCloseTo(baseFreq * 4, 3);
+
+    // Clamped low at -12 semitones (0.5x frequency)
+    audio.play('coin', { pitchStep: -36, throttle: false });
+    const clampedLow = mock.setFreq.mock.calls[6]?.[0] as number;
+    expect(clampedLow).toBeCloseTo(baseFreq * 0.5, 3);
+
+    audio.destroy();
+  });
 });

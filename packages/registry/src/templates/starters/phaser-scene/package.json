@@ -1,0 +1,19 @@
+{
+  "name": "phaser-scene",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-phaser": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "phaser": "^3.80.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

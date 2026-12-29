@@ -1,0 +1,68 @@
+{
+  "id": "kaplay-arcade",
+  "name": "KAPLAY Arcade Starter",
+  "kind": "starter",
+  "category": "starter",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "KAPLAY v3001 starter with @alamiasoft/juicekit-kaplay, GEC v1.1 mountArcadeShell, docked HUD, JSON stages, and touch controls.",
+  "engines": ["kaplay"],
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth",
+    "score-combo-hud",
+    "health-stamina-bar",
+    "pause-overlay",
+    "settings-drawer",
+    "victory-modal",
+    "touch-gesture-pad"
+  ],
+  "templateDependencies": ["stage-progression"],
+  "npmDependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-kaplay": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "kaplay": "^3001.0.19"
+  },
+  "configParams": [
+    {
+      "key": "theme",
+      "type": "enum",
+      "default": "cyber",
+      "options": ["cyber", "clay", "scifi", "tabletop", "vapor", "nordic", "sunset", "acid"],
+      "description": "Initial JuiceKit theme preset."
+    },
+    {
+      "key": "audioPack",
+      "type": "enum",
+      "default": "arcade",
+      "options": ["arcade", "casual", "scifi", "tabletop"],
+      "description": "Procedural Web Audio pack."
+    },
+    {
+      "key": "inputProfile",
+      "type": "enum",
+      "default": "direct-touch",
+      "options": ["direct-touch", "dpad-action", "hybrid"],
+      "description": "Default mobile control layout profile."
+    },
+    {
+      "key": "moveSpeed",
+      "type": "number",
+      "default": 260,
+      "min": 80,
+      "max": 600,
+      "description": "Player horizontal movement speed."
+    }
+  ],
+  "aiInstructions": "Customize src/config.json and src/stages.json first. Keep HUD inside #jk-hud-slot with docked: true and route stage clears through progression.completeStage(score).",
+  "files": [
+    { "path": "package.json", "type": "json" },
+    { "path": "index.html", "type": "html" },
+    { "path": "experience-contract.json", "type": "json" },
+    { "path": "src/config.json", "type": "json" },
+    { "path": "src/stages.json", "type": "json" },
+    { "path": "src/main.ts", "type": "script" },
+    { "path": "AI_GUIDE.md", "type": "markdown" }
+  ]
+}

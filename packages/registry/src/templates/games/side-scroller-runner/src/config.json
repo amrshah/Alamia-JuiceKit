@@ -1,0 +1,15 @@
+{
+  "theme": "sunset",
+  "audioPack": "arcade",
+  "inputProfile": "direct-touch",
+  "orientation": "landscape",
+  "width": 800,
+  "height": 480,
+  "baseScrollSpeed": 310,
+  "lives": 3,
+  "gravity": 1550,
+  "jumpVelocity": -620,
+  "orbValue": 15,
+  "shieldDurationSec": 6,
+  "magnetDurationSec": 7
+}

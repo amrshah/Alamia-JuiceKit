@@ -1,0 +1,62 @@
+{
+  "id": "vertical-climber",
+  "name": "Vertical Climber (KAPLAY)",
+  "kind": "game",
+  "category": "action",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Rising-lava vertical climber with crumbling obsidian ledges, wall-jump & air-dash, ember pickups with pitch-escalating chimes, and touch controls.",
+  "engines": ["kaplay"],
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth",
+    "score-combo-hud",
+    "health-stamina-bar",
+    "pause-overlay",
+    "settings-drawer",
+    "victory-modal",
+    "touch-gesture-pad"
+  ],
+  "templateDependencies": ["stage-progression", "difficulty-curve", "collectibles-powerups"],
+  "npmDependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-kaplay": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "kaplay": "^3001.0.19"
+  },
+  "configParams": [
+    {
+      "key": "theme",
+      "type": "enum",
+      "default": "cyber",
+      "options": ["cyber", "clay", "scifi", "tabletop", "vapor", "nordic", "sunset", "acid"],
+      "description": "Visual theme preset."
+    },
+    {
+      "key": "lavaSpeed",
+      "type": "number",
+      "default": 34,
+      "min": 15,
+      "max": 90,
+      "description": "Base rising lava speed (px/s)."
+    },
+    {
+      "key": "lives",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 5,
+      "description": "Starting player lives."
+    }
+  ],
+  "aiInstructions": "Tune lavaSpeed, gravity, and jumpForce in src/config.json. Add volcanic spire bosses and PB ghosts in src/main.ts using stage-progression and difficulty-curve.",
+  "files": [
+    { "path": "package.json", "type": "json" },
+    { "path": "index.html", "type": "html" },
+    { "path": "experience-contract.json", "type": "json" },
+    { "path": "src/config.json", "type": "json" },
+    { "path": "src/stages.json", "type": "json" },
+    { "path": "src/main.ts", "type": "script" },
+    { "path": "AI_GUIDE.md", "type": "markdown" }
+  ]
+}

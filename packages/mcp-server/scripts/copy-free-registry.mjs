@@ -21,4 +21,25 @@ const freeIndex = { ...fullIndex, components: freeComponents };
 writeFileSync(resolve(outRegistry, 'index.json'), `${JSON.stringify(freeIndex, null, 2)}\n`, 'utf8');
 cpSync(resolve(srcRegistry, 'free'), resolve(outRegistry, 'free'), { recursive: true });
 
-console.log(`Bundled offline Free MIT registry for MCP (${freeComponents.length} free, 0 pro) -> ${outRegistry}`);
+let freeTplCount = 0;
+const srcTplIndex = resolve(srcRegistry, 'templates/index.json');
+if (existsSync(srcTplIndex)) {
+  const fullTplIdx = JSON.parse(readFileSync(srcTplIndex, 'utf8'));
+  const freeTemplates = fullTplIdx.templates.filter((t) => t.tier === 'free');
+  freeTplCount = freeTemplates.length;
+  mkdirSync(resolve(outRegistry, 'templates/free'), { recursive: true });
+  writeFileSync(
+    resolve(outRegistry, 'templates/index.json'),
+    `${JSON.stringify({ ...fullTplIdx, templates: freeTemplates }, null, 2)}\n`,
+    'utf8'
+  );
+  if (existsSync(resolve(srcRegistry, 'templates/free'))) {
+    cpSync(resolve(srcRegistry, 'templates/free'), resolve(outRegistry, 'templates/free'), {
+      recursive: true,
+    });
+  }
+}
+
+console.log(
+  `Bundled offline Free MIT registry for MCP (${freeComponents.length} free components, ${freeTplCount} free templates, 0 pro) -> ${outRegistry}`
+);

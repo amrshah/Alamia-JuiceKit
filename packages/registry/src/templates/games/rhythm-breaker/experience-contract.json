@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "gameId": "rhythm-breaker",
+  "title": "Rhythm Breaker",
+  "profile": "arcade-meta",
+  "orientation": "portrait",
+  "totalLevels": 3,
+  "persistence": {
+    "storageKey": "jk_rhythm-breaker_v1"
+  }
+}

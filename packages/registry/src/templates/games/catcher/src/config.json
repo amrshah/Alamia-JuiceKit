@@ -1,0 +1,9 @@
+{
+  "theme": "sunset",
+  "audioPack": "casual",
+  "inputProfile": "direct-touch",
+  "lives": 3,
+  "baseFallSpeed": 210,
+  "itemScore": 25,
+  "goldenScore": 75
+}

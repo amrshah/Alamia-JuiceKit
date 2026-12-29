@@ -88,8 +88,28 @@ export type ComponentPack = (typeof COMPONENT_PACKS)[number];
 export const COMPONENT_TIERS = ['free', 'pro'] as const;
 export type ComponentTier = (typeof COMPONENT_TIERS)[number];
 
-export const SUPPORTED_ENGINES = ['vanilla', 'phaser', 'pixi', 'three'] as const;
+export const SUPPORTED_ENGINES = ['vanilla', 'kaplay', 'phaser', 'pixi', 'three'] as const;
 export type SupportedEngine = (typeof SUPPORTED_ENGINES)[number];
+
+export const TEMPLATE_KINDS = ['starter', 'system', 'game'] as const;
+export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
+
+export const TEMPLATE_CATEGORIES = [
+  'starter',
+  'hud',
+  'stages',
+  'menus',
+  'gameplay',
+  'scoring',
+  'progression',
+  'rewards',
+  'arcade',
+  'action',
+  'puzzle',
+  'strategy',
+  'idle',
+] as const;
+export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
 
 export const PORTAL_DRIVERS = [
   'standalone',

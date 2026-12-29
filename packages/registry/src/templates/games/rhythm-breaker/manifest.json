@@ -1,0 +1,62 @@
+{
+  "id": "rhythm-breaker",
+  "name": "Rhythm Breaker (KAPLAY)",
+  "kind": "game",
+  "category": "puzzle",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Beat-synced grid sweeper with a live BPM pulse bar, on-beat combo chimes, block-boss rows, and wave-based stages.",
+  "engines": ["kaplay"],
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth",
+    "score-combo-hud",
+    "health-stamina-bar",
+    "pause-overlay",
+    "settings-drawer",
+    "victory-modal",
+    "touch-gesture-pad"
+  ],
+  "templateDependencies": ["stage-progression", "wave-director", "difficulty-curve"],
+  "npmDependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-kaplay": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "kaplay": "^3001.0.19"
+  },
+  "configParams": [
+    {
+      "key": "theme",
+      "type": "enum",
+      "default": "vapor",
+      "options": ["cyber", "clay", "scifi", "tabletop", "vapor", "nordic", "sunset", "acid"],
+      "description": "Visual theme preset."
+    },
+    {
+      "key": "bpm",
+      "type": "number",
+      "default": 116,
+      "min": 80,
+      "max": 160,
+      "description": "Tempo clock beats per minute."
+    },
+    {
+      "key": "blockValue",
+      "type": "number",
+      "default": 25,
+      "min": 10,
+      "max": 80,
+      "description": "Base points per swept block."
+    }
+  ],
+  "aiInstructions": "Adjust bpm and blockValue in src/config.json. Stage tempo progression and block bosses live in src/stages.json. Extend match patterns and boss HP rules inside src/main.ts.",
+  "files": [
+    { "path": "package.json", "type": "json" },
+    { "path": "index.html", "type": "html" },
+    { "path": "experience-contract.json", "type": "json" },
+    { "path": "src/config.json", "type": "json" },
+    { "path": "src/stages.json", "type": "json" },
+    { "path": "src/main.ts", "type": "script" },
+    { "path": "AI_GUIDE.md", "type": "markdown" }
+  ]
+}

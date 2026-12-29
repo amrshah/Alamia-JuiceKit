@@ -1,0 +1,31 @@
+{
+  "id": "collectibles-powerups",
+  "name": "Collectibles & Power-Ups",
+  "kind": "system",
+  "category": "gameplay",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Timed buff and collectible manager supporting refresh/stack policies, score multipliers, audio hooks, and bus events.",
+  "engines": ["vanilla", "kaplay", "phaser", "pixi", "three"],
+  "registryDependencies": ["theme-tokens", "audio-synth"],
+  "templateDependencies": [],
+  "npmDependencies": {},
+  "configParams": [
+    {
+      "key": "defaultDurationSec",
+      "type": "number",
+      "default": 6,
+      "min": 1,
+      "max": 60,
+      "description": "Fallback buff duration in seconds."
+    }
+  ],
+  "aiInstructions": "Import createPowerupManager from './systems/collectibles-powerups.js'. Register power-ups like shield, magnet, double-score, and rapid-fire; call update(dt) each frame.",
+  "files": [
+    {
+      "path": "src/systems/collectibles-powerups.ts",
+      "type": "script",
+      "source": "collectibles-powerups.ts"
+    }
+  ]
+}

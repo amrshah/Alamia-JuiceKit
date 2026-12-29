@@ -44,10 +44,8 @@
   "dependencies": {
     "@alamiasoft/juicekit": "workspace:*",
     "@alamiasoft/juicekit-qa": "workspace:*",
+    "@alamiasoft/juicekit-registry": "workspace:*",
     "@alamiasoft/juicekit-schema": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.12.0"
-  },
-  "devDependencies": {
-    "@alamiasoft/juicekit-registry": "workspace:*"
   }
 }

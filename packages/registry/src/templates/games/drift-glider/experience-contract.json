@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "gameId": "drift-glider",
+  "title": "Drift Glider",
+  "profile": "arcade-meta",
+  "orientation": "portrait",
+  "totalLevels": 3,
+  "persistence": {
+    "storageKey": "jk_drift-glider_v1"
+  }
+}

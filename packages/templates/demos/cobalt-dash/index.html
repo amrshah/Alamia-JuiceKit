@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1530" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1530'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23facc15' stroke-width='6'/%3E%3C/svg%3E"
+    />
+    <title>Cobalt Dash — JuiceKit Blueprint Runner</title>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../juicekit-ui.css" />
+    <script src="../../juicekit.min.js"></script>
+    <script src="../../juicekit-ui.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-Drkaa-i0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-2VGVWDjo.css">
+  </head>
+  <body>
+    <main id="game-shell" class="cd-shell">
+      <header class="cd-top-bar" aria-label="Game status and actions">
+        <div class="cd-chips">
+          <div id="cd-zone-chip" class="cd-chip cd-chip-zone">Emerald Coast</div>
+          <div id="cd-dist-chip" class="cd-chip">0m</div>
+          <div id="cd-ring-chip" class="cd-chip cd-chip-ring">● 0</div>
+        </div>
+        <div class="cd-actions">
+          <button
+            id="btn-roster"
+            class="cd-icon-btn jui-interactive"
+            type="button"
+            aria-label="Runners Roster"
+            title="Runners"
+          >
+            👟
+          </button>
+          <button
+            id="btn-settings"
+            class="cd-icon-btn jui-interactive"
+            type="button"
+            aria-label="Settings"
+            title="Settings"
+          >
+            ⚙
+          </button>
+          <button
+            id="btn-pause"
+            class="cd-icon-btn jui-interactive"
+            type="button"
+            aria-label="Pause"
+            title="Pause"
+          >
+            ⏸
+          </button>
+        </div>
+      </header>
+
+      <div id="jk-hud-slot" class="cd-hud-slot"></div>
+
+      <div class="cd-meter-wrap" aria-label="Dash meter">
+        <div class="cd-meter-track">
+          <div id="cd-meter-fill" class="cd-meter-fill" style="width: 0%"></div>
+          <span id="cd-meter-label" class="cd-meter-label">DASH 0%</span>
+        </div>
+        <button
+          id="btn-hyper"
+          class="cd-hyper-btn jui-interactive"
+          type="button"
+          disabled
+          aria-label="Activate Hyper Dash"
+        >
+          ⚡ HYPER
+        </button>
+      </div>
+
+      <div id="cd-boss-bar" class="cd-boss-bar" hidden aria-label="Boss health">
+        <span>DR. VEX</span>
+        <div class="cd-boss-track"><div id="cd-boss-fill" class="cd-boss-fill"></div></div>
+        <span id="cd-boss-hp">3/3</span>
+      </div>
+
+      <div class="cd-stage-row">
+        <aside class="cd-side-panel" aria-label="Keyboard controls">
+          <h2>Controls</h2>
+          <ul>
+            <li><kbd>A / D</kbd> or <kbd>◀ ▶</kbd> Switch lanes</li>
+            <li><kbd>W / ▲ / Space</kbd> Jump over barriers</li>
+            <li><kbd>S / ▼</kbd> Spin-Dash roll &amp; smash</li>
+            <li><kbd>Shift / E</kbd> Hyper Dash at 100%</li>
+          </ul>
+          <p class="cd-tip">Swipe anywhere on the track on mobile!</p>
+        </aside>
+
+        <div class="cd-stage-frame">
+          <canvas
+            id="game-canvas"
+            tabindex="0"
+            aria-label="Cobalt Dash 2D endless runner canvas"
+          ></canvas>
+        </div>
+
+        <aside class="cd-side-panel" aria-label="Zones and perks">
+          <h2>Zones</h2>
+          <ol>
+            <li>Emerald Coast</li>
+            <li>Coral Bay</li>
+            <li>Sunset Canyon</li>
+          </ol>
+          <p class="cd-tip">
+            <strong>Ring-Shield:</strong> Hit with rings &gt; 0 scatters them instead of ending
+            your run. Boss attacks every 600m!
+          </p>
+        </aside>
+      </div>
+
+      <div id="cd-touch-bar" class="cd-touch-bar" aria-label="Quick action buttons">
+        <button id="btn-left" class="cd-pad-btn jui-interactive" type="button" aria-label="Lane left">
+          ◀
+        </button>
+        <button id="btn-spin" class="cd-pad-btn cd-pad-spin jui-interactive" type="button" aria-label="Spin Dash">
+          🌀
+        </button>
+        <button id="btn-jump" class="cd-pad-btn cd-pad-jump jui-interactive" type="button" aria-label="Jump">
+          ▲
+        </button>
+        <button id="btn-right" class="cd-pad-btn jui-interactive" type="button" aria-label="Lane right">
+          ▶
+        </button>
+      </div>
+
+      <div id="cd-roster-modal" class="cd-modal-backdrop" hidden>
+        <div class="cd-modal-card jui-interactive" role="dialog" aria-modal="true" aria-label="Runner Roster">
+          <div class="cd-modal-head">
+            <h2>Runners Roster</h2>
+            <span id="cd-bank-label" class="cd-chip cd-chip-ring">● 0</span>
+          </div>
+          <div id="cd-roster-grid" class="cd-roster-grid"></div>
+          <button id="btn-roster-close" class="cd-close-btn jui-interactive" type="button">
+            Done
+          </button>
+        </div>
+      </div>
+
+      <div id="juice-overlay" aria-live="polite"></div>
+    </main>
+  </body>
+</html>

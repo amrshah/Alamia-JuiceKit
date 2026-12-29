@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Dawn", "targetScore": 120, "starThresholds": [60, 120, 210] },
+  { "id": 2, "name": "Zenith", "targetScore": 240, "starThresholds": [120, 240, 390] },
+  { "id": 3, "name": "Afterglow", "targetScore": 360, "starThresholds": [180, 360, 540] }
+]

@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "gameId": "endless-runner",
+  "title": "Endless Runner",
+  "profile": "arcade-meta",
+  "orientation": "portrait",
+  "totalLevels": 3,
+  "stages": {
+    "splash": { "enabled": true, "durationMs": 850 },
+    "home": { "enabled": true, "showContinue": true },
+    "dailyReward": { "enabled": false },
+    "levelSelect": { "enabled": true },
+    "preGame": { "enabled": false },
+    "pause": { "enabled": true },
+    "result": { "enabled": true },
+    "postGame": { "enabled": true }
+  },
+  "persistence": { "storageKey": "jk_endless-runner_v1" }
+}

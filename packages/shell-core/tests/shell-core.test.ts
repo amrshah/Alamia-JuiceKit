@@ -228,12 +228,14 @@ describe('@alamiasoft/juicekit-shell-core (Free MIT runtime primitives)', () => 
     try {
       const audio = { resume: vi.fn(), play: vi.fn() };
       const onPlay = vi.fn();
+      const onArchetypes = vi.fn();
       const onSettings = vi.fn();
       const shell = mountArcadeShell({
         title: 'Test Arcade',
         minSplashMs: 1000,
         inputProfile: 'direct-touch',
         touchBarElement: touchBar as unknown as HTMLElement,
+        extraActions: [{ id: 'archetypes', label: 'Archetypes', onClick: onArchetypes }],
         audio,
         onPlay,
         onSettings,
@@ -255,6 +257,8 @@ describe('@alamiasoft/juicekit-shell-core (Free MIT runtime primitives)', () => 
 
       const layer = body.children[0]!;
       expect(layer.getAttribute('data-gec-screen')).toBe('home');
+      layer.findByAttr('data-gec-action', 'archetypes')?.click();
+      expect(onArchetypes).toHaveBeenCalledTimes(1);
       layer.findByAttr('data-gec-action', 'settings')?.click();
       expect(onSettings).toHaveBeenCalledTimes(1);
 

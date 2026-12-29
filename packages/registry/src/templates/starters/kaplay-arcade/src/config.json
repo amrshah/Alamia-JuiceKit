@@ -1,0 +1,8 @@
+{
+  "theme": "cyber",
+  "audioPack": "arcade",
+  "inputProfile": "direct-touch",
+  "moveSpeed": 260,
+  "jumpForce": 540,
+  "gravity": 1200
+}

@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Harmonic Gate", "targetScore": 250, "starThresholds": [120, 250, 420] },
+  { "id": 2, "name": "Pulse Corridor", "targetScore": 450, "starThresholds": [220, 450, 720] },
+  { "id": 3, "name": "Bassline Boss", "targetScore": 700, "starThresholds": [350, 700, 1100], "boss": true }
+]

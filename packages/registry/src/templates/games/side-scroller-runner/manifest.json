@@ -1,0 +1,78 @@
+{
+  "id": "side-scroller-runner",
+  "name": "Side-Scroller Runner (KAPLAY)",
+  "kind": "game",
+  "category": "arcade",
+  "tier": "free",
+  "version": "1.0.0",
+  "description": "Landscape 800×480 multi-tier side-scrolling auto-runner with High/Mid/Low routes, speed tiers, homing dash, dive slam, Overdrive, and pitch-escalating orb chimes.",
+  "engines": ["kaplay"],
+  "registryDependencies": [
+    "theme-tokens",
+    "audio-synth",
+    "score-combo-hud",
+    "health-stamina-bar",
+    "pause-overlay",
+    "settings-drawer",
+    "victory-modal",
+    "touch-gesture-pad"
+  ],
+  "templateDependencies": ["stage-progression", "difficulty-curve", "collectibles-powerups"],
+  "npmDependencies": {
+    "@alamiasoft/juicekit": "^0.1.0",
+    "@alamiasoft/juicekit-kaplay": "^0.1.1",
+    "@alamiasoft/juicekit-shell-core": "^0.1.0",
+    "kaplay": "^3001.0.19"
+  },
+  "configParams": [
+    {
+      "key": "theme",
+      "type": "enum",
+      "default": "sunset",
+      "options": ["cyber", "clay", "scifi", "tabletop", "vapor", "nordic", "sunset", "acid"],
+      "description": "Visual theme preset."
+    },
+    {
+      "key": "baseScrollSpeed",
+      "type": "number",
+      "default": 310,
+      "min": 180,
+      "max": 520,
+      "description": "Starting horizontal scroll speed (px/s)."
+    },
+    {
+      "key": "lives",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 5,
+      "description": "Starting player lives."
+    },
+    {
+      "key": "gravity",
+      "type": "number",
+      "default": 1550,
+      "min": 900,
+      "max": 2400,
+      "description": "Vertical gravity (px/s^2)."
+    },
+    {
+      "key": "jumpVelocity",
+      "type": "number",
+      "default": -620,
+      "min": -850,
+      "max": -420,
+      "description": "Initial jump impulse (px/s)."
+    }
+  ],
+  "aiInstructions": "Customize scroll speed, gravity, jump velocity, and route heights in src/config.json. Zone names and target scores live in src/stages.json. Extend with boss encounters, unlockable archetypes, and parallax art layers inside src/main.ts.",
+  "files": [
+    { "path": "package.json", "type": "json" },
+    { "path": "index.html", "type": "html" },
+    { "path": "experience-contract.json", "type": "json" },
+    { "path": "src/config.json", "type": "json" },
+    { "path": "src/stages.json", "type": "json" },
+    { "path": "src/main.ts", "type": "script" },
+    { "path": "AI_GUIDE.md", "type": "markdown" }
+  ]
+}

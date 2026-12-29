@@ -8,6 +8,7 @@ import {
   addCommand,
   artPromptCommand,
   auditCommand,
+  blueprintCreateCommand,
   createCommand,
   diffCommand,
   exportCommand,
@@ -18,9 +19,12 @@ import {
   initCommand,
   listCommand,
   loginCommand,
+  planCommand,
   skinImportCommand,
   skinListCommand,
   STARTER_IDS,
+  templateCreateCommand,
+  templateListCommand,
   themeCommand,
   verifyCommand,
 } from '../src/index.js';
@@ -312,6 +316,114 @@ describe('@alamiasoft/juicekit-cli', () => {
       );
       expect(cliOut).toContain('Verify PASS [static-only]');
       expect(cliOut).toContain('Journey: PASS (100%)');
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it('lists and scaffolds composable templates with transitive systems and overrides', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'juicekit-cli-tpl-'));
+    try {
+      const allTpls = await templateListCommand({ registry: registryDist });
+      expect(allTpls).toHaveLength(15);
+
+      const gamesOnly = await templateListCommand({
+        registry: registryDist,
+        kind: 'game',
+        tier: 'free',
+      });
+      expect(gamesOnly.map((t) => t.id)).toEqual(
+        expect.arrayContaining(['endless-runner', 'catcher', 'puzzle-grid'])
+      );
+
+      const outDir = join(cwd, 'my-runner');
+      const created = await templateCreateCommand({
+        id: 'endless-runner',
+        outDir,
+        gameId: 'neon-dash',
+        title: 'Neon Dash',
+        theme: 'vapor',
+        registry: registryDist,
+      });
+      expect(created.resolvedDependencies).toEqual(
+        expect.arrayContaining(['stage-progression', 'difficulty-curve', 'collectibles-powerups'])
+      );
+      expect(created.filesWritten).toContain('src/systems/stage-progression.ts');
+      expect(created.filesWritten).toContain('src/systems/difficulty-curve.ts');
+      expect(created.filesWritten).toContain('src/systems/collectibles-powerups.ts');
+      expect(created.filesWritten).toContain('src/systems/index.ts');
+      expect(created.filesWritten).toContain('tsconfig.json');
+      expect(created.filesWritten).toContain('vite.config.ts');
+      expect(readFileSync(join(outDir, 'vite.config.ts'), 'utf8')).toContain('sourcemap: false');
+      const mainTs = readFileSync(join(outDir, 'src/main.ts'), 'utf8');
+      expect(mainTs).toContain("gameId: 'neon-dash'");
+      expect(mainTs).toContain("title: 'Neon Dash'");
+      expect(mainTs).toContain('createBlueprintSystems');
+      expect(readFileSync(join(outDir, 'index.html'), 'utf8')).toContain(
+        '<title>Neon Dash</title>'
+      );
+      expect(JSON.parse(readFileSync(join(outDir, 'src/config.json'), 'utf8')).theme).toBe('vapor');
+      expect(JSON.parse(readFileSync(join(outDir, 'package.json'), 'utf8')).name).toBe('neon-dash');
+      expect(
+        JSON.parse(readFileSync(join(outDir, 'experience-contract.json'), 'utf8')).gameId
+      ).toBe('neon-dash');
+
+      const cliOut = execFileSync(
+        process.execPath,
+        [binPath, 'template', 'list', '--kind', 'starter', '--registry', registryDist],
+        { cwd, encoding: 'utf8' }
+      );
+      expect(cliOut).toContain('kaplay-arcade');
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it('plans a blueprint from plain language and scaffolds it with config/stages/CUSTOM_DELTA', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'juicekit-cli-bp-'));
+    try {
+      const bpPath = join(cwd, 'game-blueprint.json');
+      const planned = planCommand({
+        prompt:
+          '2D endless runner with rings, spin dash, boss every 600m, 2 zones (Coast, Canyon), no ads',
+        freeOnly: true,
+        outPath: bpPath,
+      });
+      expect(planned.blueprint.templateId).toBe('endless-runner');
+      expect(planned.blueprint.tierRequired).toBe('free');
+      expect(planned.blueprint.stages.map((s) => s.name)).toEqual(['Coast', 'Canyon']);
+
+      const outDir = join(cwd, 'generated-game');
+      const res = await blueprintCreateCommand({
+        blueprint: bpPath,
+        outDir,
+        registry: registryDist,
+      });
+      expect(res.resolvedDependencies).toEqual(
+        expect.arrayContaining([
+          'stage-progression',
+          'difficulty-curve',
+          'collectibles-powerups',
+          'wave-director',
+        ])
+      );
+      expect(res.filesWritten).toContain('game-blueprint.json');
+      expect(res.filesWritten).toContain('CUSTOM_DELTA.md');
+      expect(res.filesWritten).toContain('tsconfig.json');
+      expect(res.filesWritten).toContain('vite.config.ts');
+      expect(res.filesWritten).toContain('src/systems/index.ts');
+      const sysBarrel = readFileSync(join(outDir, 'src/systems/index.ts'), 'utf8');
+      expect(sysBarrel).toContain('createStageProgression');
+      expect(sysBarrel).toContain('createWaveDirector');
+      expect(sysBarrel).toContain('createDifficultyCurve');
+      expect(sysBarrel).toContain('createPowerupManager');
+      expect(readFileSync(join(outDir, 'CUSTOM_DELTA.md'), 'utf8')).toContain(
+        'Spin-dash roll attack'
+      );
+      const stages = JSON.parse(readFileSync(join(outDir, 'src/stages.json'), 'utf8')) as Array<{
+        name: string;
+      }>;
+      expect(stages.map((s) => s.name)).toEqual(['Coast', 'Canyon']);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }

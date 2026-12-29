@@ -1,0 +1,11 @@
+{
+  "theme": "cyber",
+  "audioPack": "arcade",
+  "inputProfile": "direct-touch",
+  "lavaSpeed": 34,
+  "gravity": 1220,
+  "jumpForce": -560,
+  "moveSpeed": 280,
+  "lives": 3,
+  "orbValue": 25
+}
