@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { FONT_PACKS, listFontPacks, ThemeEngine } from '@alamiasoft/juicekit';
-import { planGameFromPrompt } from '@alamiasoft/juicekit-registry/blueprint';
+import { planGameFromPrompt } from '@alamiasoft/juicekit-schema/blueprint';
 import { createExperience, ProgressStore } from '@alamiasoft/juicekit/gec';
 import {
   REFERENCE_SKIN_PACKS,

@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { ThemeEngine } from '@alamiasoft/juicekit';
 import { createExperience, ProgressStore } from '@alamiasoft/juicekit/gec';
 import { auditGame, runExperienceJourney } from '@alamiasoft/juicekit-qa';
-import { planGameFromPrompt } from '@alamiasoft/juicekit-registry/blueprint';
+import { planGameFromPrompt } from '@alamiasoft/juicekit-schema/blueprint';
 import {
   ComponentManifestSchema,
   createExperienceContract,

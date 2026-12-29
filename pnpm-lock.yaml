@@ -34,7 +34,7 @@ importers:
     dependencies:
       '@alamiasoft/juicekit':
         specifier: '>=0.1.0'
-        version: 0.1.1(@alamiasoft/juicekit-schema@0.1.1)
+        version: 0.1.1
       kaplay:
         specifier: '>=3001.0.0'
         version: 3001.0.19
@@ -43,7 +43,7 @@ importers:
     dependencies:
       '@alamiasoft/juicekit':
         specifier: '>=0.1.0'
-        version: 0.1.1(@alamiasoft/juicekit-schema@0.1.1)
+        version: 0.1.1
       phaser:
         specifier: '>=3.60.0'
         version: 4.3.0
@@ -52,7 +52,7 @@ importers:
     dependencies:
       '@alamiasoft/juicekit':
         specifier: '>=0.1.0'
-        version: 0.1.1(@alamiasoft/juicekit-schema@0.1.1)
+        version: 0.1.1
       three:
         specifier: '>=0.150.0'
         version: 0.188.0
@@ -74,9 +74,6 @@ importers:
       '@alamiasoft/juicekit-qa':
         specifier: workspace:*
         version: link:../qa
-      '@alamiasoft/juicekit-registry':
-        specifier: workspace:*
-        version: link:../registry
       '@alamiasoft/juicekit-schema':
         specifier: workspace:*
         version: link:../schema
@@ -98,9 +95,6 @@ importers:
       '@alamiasoft/juicekit-qa':
         specifier: workspace:*
         version: link:../qa
-      '@alamiasoft/juicekit-registry':
-        specifier: workspace:*
-        version: link:../registry
       '@alamiasoft/juicekit-schema':
         specifier: workspace:*
         version: link:../schema
@@ -141,10 +135,6 @@ importers:
         version: link:../qa
 
 packages:
-
-  '@alamiasoft/juicekit-schema@0.1.1':
-    resolution: {integrity: sha512-OIGuTJWqe7ZI0wYVu1iy0fc45MKdBEqdACusX61KHu9QWVXDFT3jxU+JKA32If6pQ2n9PN10ow4iGiP6r8OehA==}
-    engines: {node: '>=18.0.0'}
 
   '@alamiasoft/juicekit@0.1.1':
     resolution: {integrity: sha512-TjCMO6VWwef6L03vPToMcUoUpm/pZ/V/OT0fgTOm2ro0OICGu/mWHHxita3kYtVK389h5iUANm3SfaI1TJFQ9g==}
@@ -1621,14 +1611,7 @@ packages:
 
 snapshots:
 
-  '@alamiasoft/juicekit-schema@0.1.1':
-    dependencies:
-      zod: 3.25.76
-    optional: true
-
-  '@alamiasoft/juicekit@0.1.1(@alamiasoft/juicekit-schema@0.1.1)':
-    optionalDependencies:
-      '@alamiasoft/juicekit-schema': 0.1.1
+  '@alamiasoft/juicekit@0.1.1': {}
 
   '@esbuild/aix-ppc64@0.21.5':
     optional: true

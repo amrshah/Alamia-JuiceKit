@@ -9,7 +9,6 @@
     { "path": "../schema" },
     { "path": "../core" },
     { "path": "../qa" },
-    { "path": "../art" },
-    { "path": "../registry" }
+    { "path": "../art" }
   ]
 }

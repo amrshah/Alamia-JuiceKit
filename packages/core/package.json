@@ -1,6 +1,6 @@
 {
   "name": "@alamiasoft/juicekit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Zero-dependency core runtime engine for JuiceKit by AlamiaSoft (ThemeEngine, AudioEngine, SafeStore, JuiceBus, WebMCP, Gamepad API, ShareCard)",
   "license": "MIT",

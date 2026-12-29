@@ -1,6 +1,6 @@
 {
   "name": "@alamiasoft/juicekit-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Stdio and HTTP/SSE Model Context Protocol (MCP) server for JuiceKit by AlamiaSoft",
   "license": "MIT",
@@ -44,7 +44,6 @@
   "dependencies": {
     "@alamiasoft/juicekit": "workspace:*",
     "@alamiasoft/juicekit-qa": "workspace:*",
-    "@alamiasoft/juicekit-registry": "workspace:*",
     "@alamiasoft/juicekit-schema": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.12.0"
   }

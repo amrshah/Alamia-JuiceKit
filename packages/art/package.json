@@ -1,6 +1,6 @@
 {
   "name": "@alamiasoft/juicekit-art",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Tool-agnostic SkinPack Forge for JuiceKit by AlamiaSoft (Parametric SVG, Aseprite/Kenney/Figma/Chroma PNG importer, 9-slice detector, Art Bible prompt compiler, pluggable ArtProviderAdapter)",
   "license": "MIT",

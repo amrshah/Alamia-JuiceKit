@@ -1,6 +1,6 @@
 {
   "name": "@alamiasoft/juicekit-qa",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Game audit linter, portable 9-Gate Certifier, and autonomous WebMCP playtest bot runner for JuiceKit by AlamiaSoft",
   "license": "MIT",

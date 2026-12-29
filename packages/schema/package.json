@@ -1,6 +1,6 @@
 {
   "name": "@alamiasoft/juicekit-schema",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Shared TypeScript types, constants, and Zod validation schemas for JuiceKit by AlamiaSoft",
   "license": "MIT",
@@ -27,6 +27,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./blueprint": {
+      "types": "./dist/blueprint-planner.d.ts",
+      "import": "./dist/blueprint-planner.js"
     }
   },
   "files": ["dist", "README.md", "LICENSE"],
